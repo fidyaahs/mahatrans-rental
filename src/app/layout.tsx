@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: "M4H4 Trans — Rental Mobil Terpercaya & Nyaman",
   description:
     "Layanan sewa mobil M4H4 Trans dengan armada terawat (Innova Reborn, Xpander, XL7, All New Xenia, Honda Brio). Booking online mudah & cepat.",
+  icons: {
+    icon: "/images/logo-m4h4.jpg",
+    shortcut: "/images/logo-m4h4.jpg",
+    apple: "/images/logo-m4h4.jpg",
+  },
 };
 
 export default function RootLayout({
