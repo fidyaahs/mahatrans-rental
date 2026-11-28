@@ -19,7 +19,7 @@ export default function Footer({
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-3">
-              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
                 <Image
                   src="/images/logo-m4h4.jpg"
                   alt="M4H4 Trans"

@@ -546,9 +546,9 @@ export default function AdminDashboard({
     <div className="min-h-screen bg-[#f3f1ec] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#f3f1ec]/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3.5 lg:px-8">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
               <Image
                 src="/images/logo-m4h4.jpg"
                 alt="M4H4 Trans"
@@ -557,48 +557,49 @@ export default function AdminDashboard({
                 className="object-cover"
               />
             </div>
-            <div>
-              <h1 className="font-[var(--font-outfit)] text-base font-extrabold gold-gradient-text">
+            <div className="min-w-0">
+              <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
                 ADMIN M4H4 TRANS
               </h1>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                 Halo, {admin.name}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
               title="Ganti Tema"
             >
               {theme === "dark" ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-[#f3d37a]" />
+                  <Sun className="h-3.5 w-3.5 text-[#f3d37a] shrink-0" />
                   <span className="hidden sm:inline">Terang</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-[#9e7812]" />
+                  <Moon className="h-3.5 w-3.5 text-[#9e7812] shrink-0" />
                   <span className="hidden sm:inline">Gelap</span>
                 </>
               )}
             </button>
             <Link
               href="/"
-              className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-transparent px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-transparent px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
             >
-              Lihat Website
+              <span className="sm:hidden">Web</span>
+              <span className="hidden sm:inline">Lihat Website</span>
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-400/40 bg-rose-500/10 px-2.5 sm:px-3 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Keluar
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              <span>Keluar</span>
             </button>
           </div>
         </div>
@@ -611,92 +612,92 @@ export default function AdminDashboard({
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-        {/* Stats Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+      <main className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 sm:space-y-8">
+        {/* Stats Cards — 2x2 grid on mobile, 4 columns on desktop */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Total Pesanan
             </p>
-            <p className="mt-1 text-3xl font-extrabold text-zinc-900 dark:text-white">
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
               {bookings.length}
             </p>
           </div>
-          <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Menunggu Konfirmasi
             </p>
-            <p className="mt-1 text-3xl font-extrabold gold-gradient-text">
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold gold-gradient-text">
               {pendingCount}
             </p>
           </div>
-          <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Sedang Disewa
             </p>
-            <p className="mt-1 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
               {ongoingCount}
             </p>
           </div>
-          <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Total Pendapatan
             </p>
-            <p className="mt-1 text-2xl font-extrabold gold-gradient-text">
+            <p className="mt-1 text-base sm:text-2xl font-extrabold gold-gradient-text truncate">
               {formatRupiah(totalRevenue)}
             </p>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-4">
+        {/* Navigation Tabs — 2x2 grid on mobile, row on desktop */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-4">
           <button
             type="button"
             onClick={() => setActiveTab("bookings")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "bookings"
                 ? "gold-button shadow-sm"
                 : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
-            <ClipboardList className="h-4 w-4" />
-            Pesanan Sewa ({bookings.length})
+            <ClipboardList className="h-4 w-4 shrink-0" />
+            <span className="truncate">Pesanan ({bookings.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("calendar")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "calendar"
                 ? "gold-button shadow-sm"
                 : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
-            <CalendarDays className="h-4 w-4" />
-            Kalender Jadwal
+            <CalendarDays className="h-4 w-4 shrink-0" />
+            <span className="truncate">Kalender Jadwal</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("cars")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "cars"
                 ? "gold-button shadow-sm"
                 : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
-            <CarIcon className="h-4 w-4" />
-            Kelola Armada ({cars.length})
+            <CarIcon className="h-4 w-4 shrink-0" />
+            <span className="truncate">Armada ({cars.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "settings"
                 ? "gold-button shadow-sm"
                 : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
-            <Settings className="h-4 w-4" />
-            Pengaturan WA &amp; Rekening
+            <Settings className="h-4 w-4 shrink-0" />
+            <span className="truncate">Pengaturan</span>
           </button>
         </div>
 
@@ -1041,22 +1042,27 @@ export default function AdminDashboard({
               </div>
 
               {/* Day Names */}
-              <div className="grid grid-cols-7 gap-1.5 mb-2 text-center">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-2 text-center">
                 {DAY_NAMES.map((dn) => (
                   <div
                     key={dn}
-                    className="text-xs font-bold uppercase text-zinc-500 dark:text-zinc-400 py-1"
+                    className="text-[11px] sm:text-xs font-bold uppercase text-zinc-500 dark:text-zinc-400 py-1"
                   >
                     {dn}
                   </div>
                 ))}
               </div>
 
-              {/* Calendar Grid */}
-              <div className="grid grid-cols-7 gap-1.5">
+              {/* Calendar Grid — Square on Mobile, Full Detail Card on Desktop */}
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {calendarCells.map((day, idx) => {
                   if (!day) {
-                    return <div key={`empty-${idx}`} className="min-h-[82px]" />;
+                    return (
+                      <div
+                        key={`empty-${idx}`}
+                        className="aspect-square sm:aspect-auto sm:min-h-[84px]"
+                      />
+                    );
                   }
                   const iso = `${calYear}-${String(calMonth + 1).padStart(
                     2,
@@ -1071,15 +1077,15 @@ export default function AdminDashboard({
                       key={iso}
                       type="button"
                       onClick={() => setSelectedCalDate(iso)}
-                      className={`min-h-[82px] rounded-xl border p-1.5 text-left flex flex-col gap-1 transition-all cursor-pointer ${
+                      className={`aspect-square sm:aspect-auto sm:min-h-[84px] overflow-hidden rounded-xl border p-1 sm:p-1.5 text-left flex flex-col justify-between sm:justify-start gap-0.5 sm:gap-1 transition-all cursor-pointer ${
                         isSelected
-                          ? "border-[#d4af37] bg-[#d4af37]/15 ring-2 ring-[#d4af37]/30"
+                          ? "border-[#d4af37] bg-[#d4af37]/20 ring-2 ring-[#d4af37]/35"
                           : "soft-subcard hover:border-[#d4af37]/50"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-center sm:justify-between w-full">
                         <span
-                          className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${
+                          className={`text-xs font-bold px-1.5 py-0.5 rounded-md leading-none ${
                             isToday
                               ? "gold-button"
                               : "text-zinc-800 dark:text-zinc-200"
@@ -1088,13 +1094,36 @@ export default function AdminDashboard({
                           {day}
                         </span>
                         {dayBookings.length > 0 && (
-                          <span className="text-[10px] font-bold text-[#9e7812] dark:text-amber-300">
+                          <span className="hidden sm:inline text-[10px] font-bold text-[#9e7812] dark:text-amber-300 whitespace-nowrap">
                             {dayBookings.length} unit
                           </span>
                         )}
                       </div>
 
-                      <div className="space-y-0.5 overflow-hidden">
+                      {/* Mobile compact indicator dots + count (no overflowing text!) */}
+                      {dayBookings.length > 0 && (
+                        <div className="flex sm:hidden items-center justify-center gap-0.5 pb-0.5">
+                          {dayBookings.slice(0, 3).map((bk) => {
+                            const dotColor =
+                              bk.status === "ONGOING"
+                                ? "bg-emerald-500"
+                                : bk.status === "CONFIRMED"
+                                ? "bg-sky-500"
+                                : bk.status === "COMPLETED"
+                                ? "bg-zinc-400"
+                                : "bg-[#d4af37]";
+                            return (
+                              <span
+                                key={bk.id}
+                                className={`h-1.5 w-1.5 rounded-full ${dotColor}`}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Desktop car chips */}
+                      <div className="hidden sm:block space-y-0.5 overflow-hidden w-full">
                         {dayBookings.slice(0, 2).map((bk) => {
                           const chipColor =
                             bk.status === "ONGOING"
@@ -1117,7 +1146,7 @@ export default function AdminDashboard({
                           );
                         })}
                         {dayBookings.length > 2 && (
-                          <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 px-1">
+                          <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 px-1 truncate">
                             +{dayBookings.length - 2} lainnya
                           </div>
                         )}

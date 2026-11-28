@@ -514,26 +514,31 @@ export default function BookingModal({
                 <button
                   type="button"
                   onClick={() => setWithDriver(false)}
-                  className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-bold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2.5 rounded-xl border px-3 py-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                     !withDriver
                       ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300 shadow-sm"
                       : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
                   }`}
                 >
-                  <CarIcon className="h-4 w-4" />
-                  Lepas Kunci
+                  <CarIcon className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                  <span>Lepas Kunci</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setWithDriver(true)}
-                  className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-bold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2.5 rounded-xl border px-3 py-3 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                     withDriver
                       ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300 shadow-sm"
                       : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
                   }`}
                 >
-                  <UserCheck className="h-4 w-4" />
-                  + Sopir ({formatRupiah(setting.driverFeePerDay)}/hr)
+                  <UserCheck className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
+                  <span className="leading-tight text-left sm:text-center">
+                    + Sopir{" "}
+                    <span className="block sm:inline text-[11px] sm:text-xs font-semibold opacity-85">
+                      ({formatRupiah(setting.driverFeePerDay)}/hr)
+                    </span>
+                  </span>
                 </button>
               </div>
 

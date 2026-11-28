@@ -239,30 +239,28 @@ export default function FleetSection({
         )}
 
         {/* Section Heading & Category Filter */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#8a6a10] dark:text-amber-300">
-              <Sparkles className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
+              <Sparkles className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400 shrink-0" />
               Armada M4H4 Trans
             </span>
-            <h2 className="mt-3 font-[var(--font-outfit)] text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white">
-              {isDateFiltered
-                ? "Unit yang Tersedia di Tanggal Pilihan Anda"
-                : "Pilih Mobil & Daftar Harga"}
+            <h2 className="mt-3 font-[var(--font-outfit)] text-2xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white">
+              Pilih Mobil &amp; Daftar Harga
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl">
+            <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-lg">
               Semua unit selalu dalam kondisi prima, bersih, wangi, dan diservis rutin.
               Harga transparan per hari tanpa biaya tersembunyi.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 shrink-0 no-scrollbar">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   selectedCategory === cat
                     ? "gold-button shadow-sm"
                     : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300"
