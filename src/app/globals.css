@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 :root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --gold: #b45309;
+  --gold-light: #d97706;
+}
+
+.dark {
   --background: #09090b;
   --foreground: #f4f4f5;
   --gold: #d4af37;
@@ -14,30 +21,51 @@ html {
 }
 
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.gold-gradient-text {
-  background: linear-gradient(135deg, #f7e19c 0%, #d4af37 50%, #b88a1e 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+@layer components {
+  .gold-gradient-text {
+    background: linear-gradient(135deg, #92400e 0%, #b45309 50%, #78350f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-.gold-button {
-  background: linear-gradient(135deg, #e7c666 0%, #d4af37 55%, #b5891d 100%);
-  color: #09090b;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
+  .dark .gold-gradient-text {
+    background: linear-gradient(135deg, #f7e19c 0%, #d4af37 50%, #b88a1e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-.gold-button:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
-}
+  .gold-button {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+    color: #ffffff;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
 
-.luxury-card {
-  background: linear-gradient(180deg, rgba(24, 24, 27, 0.92) 0%, rgba(14, 14, 17, 0.96) 100%);
-  border: 1px solid rgba(212, 175, 55, 0.16);
+  .dark .gold-button {
+    background: linear-gradient(135deg, #e7c666 0%, #d4af37 55%, #b5891d 100%);
+    color: #09090b;
+  }
+
+  .gold-button:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 4px 20px rgba(217, 119, 6, 0.28);
+  }
+
+  .luxury-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  }
+
+  .dark .luxury-card {
+    background: linear-gradient(180deg, rgba(24, 24, 27, 0.94) 0%, rgba(14, 14, 17, 0.98) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    box-shadow: none;
+  }
 }

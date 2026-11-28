@@ -42,31 +42,36 @@ export const BOOKING_STATUS_META: Record<
 > = {
   PENDING: {
     label: "Menunggu Konfirmasi",
-    colorClass: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+    colorClass:
+      "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/40",
     description:
       "Pesanan telah diterima. Silakan konfirmasi via WhatsApp dan siapkan KTP serta motor jaminan (tahun 2019+).",
   },
   CONFIRMED: {
     label: "Dikonfirmasi",
-    colorClass: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+    colorClass:
+      "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/40",
     description:
       "Pesanan telah disetujui admin. Unit siap diambil sesuai jadwal yang ditentukan.",
   },
   ONGOING: {
     label: "Sedang Disewa",
-    colorClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+    colorClass:
+      "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40",
     description:
       "Unit sedang dalam masa sewa. Hati-hati di jalan dan selamat berkendara!",
   },
   COMPLETED: {
     label: "Selesai",
-    colorClass: "bg-zinc-500/20 text-zinc-200 border-zinc-500/40",
+    colorClass:
+      "bg-zinc-200 text-zinc-800 border-zinc-300 dark:bg-zinc-500/20 dark:text-zinc-200 dark:border-zinc-500/40",
     description:
       "Masa sewa telah selesai. Terima kasih telah menggunakan layanan M4H4 Trans.",
   },
   CANCELLED: {
     label: "Dibatalkan",
-    colorClass: "bg-rose-500/15 text-rose-300 border-rose-500/40",
+    colorClass:
+      "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/40",
     description: "Pesanan ini telah dibatalkan.",
   },
 };

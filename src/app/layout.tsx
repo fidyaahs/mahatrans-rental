@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -28,10 +29,11 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       className={`${jakarta.variable} ${outfit.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#09090b] text-zinc-100 selection:bg-amber-400/30 selection:text-amber-200">
-        {children}
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-[#09090b] dark:text-zinc-100 selection:bg-amber-400/30 selection:text-amber-900 dark:selection:text-amber-200">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

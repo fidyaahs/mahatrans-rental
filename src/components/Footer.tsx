@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, MapPin, ShieldCheck } from "lucide-react";
+import { Phone, MapPin } from "lucide-react";
 
 interface FooterProps {
   whatsappNumber?: string;
@@ -14,12 +14,12 @@ export default function Footer({
   const cleanWa = whatsappNumber.replace(/\D/g, "");
 
   return (
-    <footer className="mt-auto border-t border-amber-500/15 bg-[#060608]">
+    <footer className="mt-auto border-t border-amber-500/20 bg-zinc-100 dark:bg-[#060608] transition-colors">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-3">
-              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-amber-400/40">
+              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-amber-500/40 bg-zinc-900">
                 <Image
                   src="/images/logo-m4h4.jpg"
                   alt="M4H4 Trans"
@@ -31,74 +31,74 @@ export default function Footer({
                 <h3 className="font-[var(--font-outfit)] text-lg font-extrabold tracking-wider gold-gradient-text">
                   M4H4 TRANS
                 </h3>
-                <p className="text-xs tracking-[0.2em] text-zinc-400 uppercase">
+                <p className="text-xs tracking-[0.2em] text-zinc-500 dark:text-zinc-400 uppercase">
                   Car Rental
                 </p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+            <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
               Solusi sewa mobil terpercaya dengan armada bersih, terawat, dan harga
               transparan. Siap menemani perjalanan bisnis maupun liburan keluarga Anda.
             </p>
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-300">
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
               Menu Cepat
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
+            <ul className="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-400">
               <li>
-                <Link href="/#armada" className="hover:text-amber-300 transition-colors">
+                <Link
+                  href="/#armada"
+                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                >
                   Daftar Armada &amp; Harga
                 </Link>
               </li>
               <li>
-                <Link href="/#syarat" className="hover:text-amber-300 transition-colors">
+                <Link
+                  href="/#syarat"
+                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                >
                   Persyaratan Sewa (KTP &amp; Motor 2019+)
                 </Link>
               </li>
               <li>
-                <Link href="/cek-pesanan" className="hover:text-amber-300 transition-colors">
-                  Cek Status Pemesanan
-                </Link>
-              </li>
-              <li>
                 <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 hover:text-amber-300 transition-colors"
+                  href="/cek-pesanan"
+                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
                 >
-                  <ShieldCheck className="h-4 w-4" />
-                  Dashboard Admin
+                  Cek Status Pemesanan
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-300">
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
               Kontak &amp; Layanan
             </h4>
-            <ul className="mt-4 space-y-3 text-sm text-zinc-400">
+            <ul className="mt-4 space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
               <li className="flex items-start gap-2.5">
-                <Phone className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <Phone className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <a
                   href={`https://wa.me/${cleanWa}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-amber-300 transition-colors"
+                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
                 >
                   WhatsApp: +{cleanWa}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <span>{address}</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div className="mt-10 border-t border-zinc-200 dark:border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
           <p>&copy; {new Date().getFullYear()} M4H4 Trans Car Rental. All rights reserved.</p>
           <p>Syarat wajib: KTP Asli &amp; Motor Jaminan Tahun 2019 ke Atas.</p>
         </div>

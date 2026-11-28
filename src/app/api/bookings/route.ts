@@ -14,10 +14,15 @@ export async function GET(request: NextRequest) {
     const code = request.nextUrl.searchParams.get("code")?.trim().toUpperCase();
 
     if (code) {
-      const booking = await prisma.booking.findUnique({
-        where: { bookingCode: code },
-        include: { car: true },
-      });
+      const [booking, setting] = await Promise.all([
+        prisma.booking.findUnique({
+          where: { bookingCode: code },
+          include: { car: true },
+        }),
+        prisma.rentalSetting.findUnique({
+          where: { id: "default" },
+        }),
+      ]);
 
       if (!booking) {
         return NextResponse.json(
@@ -25,10 +30,6 @@ export async function GET(request: NextRequest) {
           { status: 404 }
         );
       }
-
-      const setting = await prisma.rentalSetting.findUnique({
-        where: { id: "default" },
-      });
 
       return NextResponse.json({
         booking: {
@@ -48,7 +49,14 @@ export async function GET(request: NextRequest) {
     const bookings = await prisma.booking.findMany({
       where:
         status && status !== "ALL"
-          ? { status: status as "PENDING" | "CONFIRMED" | "ONGOING" | "COMPLETED" | "CANCELLED" }
+          ? {
+              status: status as
+                | "PENDING"
+                | "CONFIRMED"
+                | "ONGOING"
+                | "COMPLETED"
+                | "CANCELLED",
+            }
           : undefined,
       include: { car: true },
       orderBy: { createdAt: "desc" },
@@ -97,7 +105,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const car = await prisma.car.findUnique({ where: { id: data.carId } });
+    // Run lookups in parallel to minimize latency
+    const [car, overlapping, setting] = await Promise.all([
+      prisma.car.findUnique({ where: { id: data.carId } }),
+      prisma.booking.findFirst({
+        where: {
+          carId: data.carId,
+          status: { in: ["CONFIRMED", "ONGOING"] },
+          AND: [
+            { startDate: { lte: endDate } },
+            { endDate: { gte: startDate } },
+          ],
+        },
+      }),
+      prisma.rentalSetting.findUnique({
+        where: { id: "default" },
+      }),
+    ]);
+
     if (!car) {
       return NextResponse.json(
         { error: "Armada mobil tidak ditemukan" },
@@ -112,18 +137,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check overlapping active bookings (CONFIRMED or ONGOING)
-    const overlapping = await prisma.booking.findFirst({
-      where: {
-        carId: car.id,
-        status: { in: ["CONFIRMED", "ONGOING"] },
-        AND: [
-          { startDate: { lte: endDate } },
-          { endDate: { gte: startDate } },
-        ],
-      },
-    });
-
     if (overlapping) {
       return NextResponse.json(
         {
@@ -134,21 +147,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const setting = await prisma.rentalSetting.findUnique({
-      where: { id: "default" },
-    });
-
     const totalDays = calculateDays(startDate, endDate);
     const driverFee = data.withDriver ? setting?.driverFeePerDay ?? 150000 : 0;
     const totalPrice = (car.pricePerDay + driverFee) * totalDays;
 
-    // Ensure unique booking code
-    let bookingCode = generateBookingCode();
-    for (let i = 0; i < 5; i++) {
-      const exists = await prisma.booking.findUnique({ where: { bookingCode } });
-      if (!exists) break;
-      bookingCode = generateBookingCode();
-    }
+    const bookingCode = generateBookingCode();
 
     const booking = await prisma.booking.create({
       data: {
