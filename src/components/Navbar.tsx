@@ -12,9 +12,9 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#d4af37]/20 bg-[#f3f1ec]/85 dark:bg-[#09090b]/85 backdrop-blur-xl transition-colors">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative h-11 w-11 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900 shadow-md shadow-[#d4af37]/10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+          <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900 shadow-md shadow-[#d4af37]/10">
             <Image
               src="/images/logo-m4h4.jpg"
               alt="Logo M4H4 Trans"
@@ -24,11 +24,11 @@ export default function Navbar() {
               priority
             />
           </div>
-          <div>
-            <span className="block font-[var(--font-outfit)] text-lg font-extrabold tracking-wider gold-gradient-text leading-tight">
+          <div className="min-w-0">
+            <span className="block font-[var(--font-outfit)] text-base sm:text-lg font-extrabold tracking-wider gold-gradient-text leading-tight whitespace-nowrap">
               M4H4 TRANS
             </span>
-            <span className="block text-[10px] font-medium tracking-[0.22em] text-zinc-500 dark:text-zinc-400 uppercase">
+            <span className="block text-[9px] sm:text-[10px] font-medium tracking-[0.22em] text-zinc-500 dark:text-zinc-400 uppercase whitespace-nowrap">
               Car Rental
             </span>
           </div>
@@ -92,11 +92,11 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Right Actions */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
-            className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-transparent p-2 text-zinc-800 dark:text-zinc-300"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300"
             aria-label="Ubah Tema"
           >
             {theme === "dark" ? (
@@ -108,10 +108,10 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-transparent p-2 text-zinc-800 dark:text-zinc-300"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300"
             aria-label="Toggle Menu"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
