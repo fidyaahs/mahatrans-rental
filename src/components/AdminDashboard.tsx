@@ -25,6 +25,7 @@ import {
   Moon,
   FileSpreadsheet,
   FileText,
+  Upload,
 } from "lucide-react";
 import {
   formatRupiah,
@@ -302,6 +303,43 @@ export default function AdminDashboard({
   function openAddCar() {
     setCarForm(DEFAULT_CAR_FORM);
     setShowCarForm(true);
+  }
+
+  function handleCarImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Harap pilih file gambar (JPG, PNG, atau WEBP).");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        const maxW = 960;
+        const maxH = 600;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW || h > maxH) {
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          setCarForm((prev) => ({ ...prev, imageUrl: compressedDataUrl }));
+          showToast("Foto mobil berhasil dimuat!");
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
   }
 
   function openEditCar(car: CarItem) {
@@ -1646,17 +1684,57 @@ export default function AdminDashboard({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                  Path / URL Gambar *
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  Foto Mobil (Upload dari Perangkat atau isi Path / URL) *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={carForm.imageUrl}
-                  onChange={(e) => setCarForm({ ...carForm, imageUrl: e.target.value })}
-                  className={fieldInputCls}
-                />
+
+                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                  {carForm.imageUrl && (
+                    <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-900">
+                      <Image
+                        src={carForm.imageUrl}
+                        alt="Preview Mobil"
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex-1 w-full space-y-2">
+                    <label className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/15 px-4 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer transition-colors">
+                      <Upload className="h-4 w-4 shrink-0" />
+                      <span>Upload Gambar dari HP / Laptop</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCarImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <input
+                      type="text"
+                      required={!carForm.imageUrl}
+                      placeholder="Atau tempel URL / path gambar (/images/cars/...)"
+                      value={
+                        carForm.imageUrl.startsWith("data:image/")
+                          ? ""
+                          : carForm.imageUrl
+                      }
+                      onChange={(e) =>
+                        setCarForm({ ...carForm, imageUrl: e.target.value })
+                      }
+                      className={fieldInputCls}
+                    />
+                    {carForm.imageUrl.startsWith("data:image/") && (
+                      <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                        ✓ Menggunakan gambar yang di-upload dari perangkat
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div>
@@ -1688,18 +1766,18 @@ export default function AdminDashboard({
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setShowCarForm(false)}
-                  className="rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-zinc-900 px-5 text-xs font-bold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingCar}
-                  className="gold-button rounded-xl px-5 py-2 text-xs cursor-pointer disabled:opacity-60"
+                  className="gold-button inline-flex h-10 items-center justify-center rounded-xl px-5 text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
                   {savingCar ? "Menyimpan..." : "Simpan Mobil"}
                 </button>

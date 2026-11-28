@@ -63,29 +63,29 @@ export default function Navbar() {
           </Link>
         </nav>
 
-        {/* Right Actions */}
+        {/* Right Actions — Uniform h-10 height & typography */}
         <div className="hidden md:flex items-center gap-3">
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/80 px-3.5 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300 transition-all cursor-pointer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/80 px-4 text-sm font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300 transition-all cursor-pointer"
             title={theme === "dark" ? "Ganti ke Tema Terang" : "Ganti ke Tema Gelap"}
           >
             {theme === "dark" ? (
               <>
-                <Sun className="h-4 w-4 text-[#f3d37a]" />
-                Terang
+                <Sun className="h-4 w-4 text-[#f3d37a] shrink-0" />
+                <span>Terang</span>
               </>
             ) : (
               <>
-                <Moon className="h-4 w-4 text-[#9e7812]" />
-                Gelap
+                <Moon className="h-4 w-4 text-[#9e7812] shrink-0" />
+                <span>Gelap</span>
               </>
             )}
           </button>
           <Link
             href="/#armada"
-            className="gold-button rounded-xl px-5 py-2.5 text-sm shadow-md"
+            className="gold-button inline-flex h-10 items-center justify-center rounded-xl px-5 text-sm shadow-md"
           >
             Sewa Sekarang
           </Link>
