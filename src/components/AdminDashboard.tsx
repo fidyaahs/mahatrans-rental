@@ -1512,8 +1512,8 @@ export default function AdminDashboard({
 
       {/* POP-UP MODAL WHEN STATUS IS UPDATED */}
       {statusPopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -1553,8 +1553,8 @@ export default function AdminDashboard({
 
       {/* ADD / EDIT CAR MODAL */}
       {showCarForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="animate-modal-in relative my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
               <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                 {carForm.id ? "Edit Data Mobil" : "Tambah Mobil Baru"}

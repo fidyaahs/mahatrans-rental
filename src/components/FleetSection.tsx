@@ -15,6 +15,7 @@ import {
 import { formatRupiah, formatDateId } from "@/lib/format";
 import BookingModal, { CarItem, SettingItem } from "./BookingModal";
 import DatePickerInput from "./DatePickerInput";
+import ScrollReveal from "./ScrollReveal";
 
 export interface BookedRange {
   carId: string;
@@ -124,7 +125,7 @@ export default function FleetSection({
     <section id="armada" className="py-16 sm:py-24 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* DATE AVAILABILITY FILTER CARD */}
-        <div className="luxury-card rounded-2xl p-5 sm:p-6 mb-12 relative z-20">
+        <ScrollReveal className="luxury-card rounded-2xl p-5 sm:p-6 mb-12 relative z-20">
           <div className="flex items-center gap-3 mb-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#9e7812] dark:text-amber-300 shrink-0">
               <CalendarCheck2 className="h-5 w-5" />
@@ -211,7 +212,7 @@ export default function FleetSection({
               {dateError}
             </p>
           )}
-        </div>
+        </ScrollReveal>
 
         {/* Scroll target anchor right above the available cars */}
         <div
@@ -221,7 +222,7 @@ export default function FleetSection({
         />
 
         {isDateFiltered && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-5 py-3.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
+          <div className="animate-fade-up mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-5 py-3.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
             <span>
               Menampilkan <strong>{displayedCars.length} unit tersedia</strong> untuk tanggal{" "}
               <strong>{formatDateId(appliedStartDate)}</strong> s/d{" "}
@@ -294,10 +295,11 @@ export default function FleetSection({
           </div>
         ) : (
           <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {displayedCars.map((car) => (
-              <div
+            {displayedCars.map((car, idx) => (
+              <ScrollReveal
                 key={car.id}
-                className="luxury-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-[#d4af37]/50 hover:shadow-xl"
+                delayMs={(idx % 3) * 90}
+                className="luxury-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#d4af37]/50 hover:shadow-xl"
               >
                 {/* Image */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
@@ -395,7 +397,7 @@ export default function FleetSection({
                     </button>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         )}

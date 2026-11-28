@@ -118,7 +118,7 @@ export default function Navbar() {
 
       {/* Mobile Dropdown */}
       {open && (
-        <div className="md:hidden border-t border-[#d4af37]/20 dark:border-zinc-800/80 bg-[#f3f1ec] dark:bg-[#0d0d10] px-4 py-4 space-y-2.5">
+        <div className="animate-popover-in md:hidden border-t border-[#d4af37]/20 dark:border-zinc-800/80 bg-[#f3f1ec] dark:bg-[#0d0d10] px-4 py-4 space-y-2.5">
           <Link
             href="/#armada"
             onClick={() => setOpen(false)}

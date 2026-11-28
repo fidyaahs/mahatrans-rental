@@ -299,8 +299,8 @@ export default function BookingModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/30 bg-[#f6f4ee] dark:bg-[#101014] shadow-2xl overflow-hidden">
+    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/30 bg-[#f6f4ee] dark:bg-[#101014] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 px-6 py-4 bg-[#ece8de] dark:bg-zinc-950/70">
           <div className="flex items-center gap-3">
@@ -335,7 +335,7 @@ export default function BookingModal({
         {/* Body */}
         <div className="max-h-[80vh] overflow-y-auto p-6">
           {createdBooking ? (
-            <div className="space-y-6">
+            <div className="animate-fade-up space-y-6">
               <div className="flex flex-col items-center text-center py-2">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mb-3">
                   <CheckCircle2 className="h-8 w-8" />
