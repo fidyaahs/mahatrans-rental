@@ -119,16 +119,16 @@ export default function DatePickerInput({
         className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
           hasError
             ? "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/35 dark:text-rose-100"
-            : "border-slate-300 bg-white text-slate-900 hover:border-amber-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:hover:border-amber-400"
+            : "border-[#d4af37]/30 bg-[#faf8f3] text-zinc-900 hover:border-[#d4af37] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:hover:border-amber-400"
         }`}
       >
         <span className="flex items-center gap-2.5 truncate">
-          <Calendar className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <Calendar className="h-4 w-4 text-[#b88e19] dark:text-amber-400 shrink-0" />
           <span
             className={
               value
-                ? "font-medium text-slate-900 dark:text-white"
-                : "text-slate-400 dark:text-zinc-500"
+                ? "font-medium text-zinc-900 dark:text-white"
+                : "text-zinc-400 dark:text-zinc-500"
             }
           >
             {value ? formatDisplayDate(value) : placeholder}
@@ -137,24 +137,24 @@ export default function DatePickerInput({
       </button>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 dark:border-amber-500/30 bg-white p-3.5 shadow-2xl ring-1 ring-slate-900/5 dark:bg-[#121216] dark:shadow-black/80">
+        <div className="absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[#d4af37]/35 bg-[#faf8f3] p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-3">
             <button
               type="button"
               onClick={prevMonth}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-lg p-1.5 text-zinc-600 hover:bg-[#ebe7dd] dark:text-zinc-300 dark:hover:bg-zinc-800"
               aria-label="Bulan sebelumnya"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-bold text-slate-900 dark:text-white">
+            <span className="text-sm font-bold text-zinc-900 dark:text-white">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </span>
             <button
               type="button"
               onClick={nextMonth}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-lg p-1.5 text-zinc-600 hover:bg-[#ebe7dd] dark:text-zinc-300 dark:hover:bg-zinc-800"
               aria-label="Bulan berikutnya"
             >
               <ChevronRight className="h-4 w-4" />
@@ -166,7 +166,7 @@ export default function DatePickerInput({
             {DAY_NAMES.map((day) => (
               <span
                 key={day}
-                className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 py-1"
+                className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 py-1"
               >
                 {day}
               </span>
@@ -201,10 +201,10 @@ export default function DatePickerInput({
                     isSelected
                       ? "gold-button shadow-sm"
                       : isDisabled
-                      ? "text-slate-300 dark:text-zinc-700 cursor-not-allowed"
+                      ? "text-zinc-300 dark:text-zinc-700 cursor-not-allowed"
                       : isToday
-                      ? "border border-amber-500 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15"
-                      : "text-slate-800 hover:bg-amber-50 hover:text-amber-800 dark:text-zinc-200 dark:hover:bg-amber-500/20 dark:hover:text-amber-300 cursor-pointer"
+                      ? "border border-[#d4af37] text-[#9e7812] dark:text-amber-300 hover:bg-[#d4af37]/15"
+                      : "text-zinc-800 hover:bg-[#d4af37]/20 hover:text-[#8a6a10] dark:text-zinc-200 dark:hover:bg-amber-500/20 dark:hover:text-amber-300 cursor-pointer"
                   }`}
                 >
                   {day}
