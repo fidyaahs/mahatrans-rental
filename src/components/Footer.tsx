@@ -1,0 +1,108 @@
+import Link from "next/link";
+import Image from "next/image";
+import { Phone, MapPin, ShieldCheck } from "lucide-react";
+
+interface FooterProps {
+  whatsappNumber?: string;
+  address?: string;
+}
+
+export default function Footer({
+  whatsappNumber = "6281234567890",
+  address = "Hubungi admin via WhatsApp untuk lokasi garasi & pengambilan unit",
+}: FooterProps) {
+  const cleanWa = whatsappNumber.replace(/\D/g, "");
+
+  return (
+    <footer className="mt-auto border-t border-amber-500/15 bg-[#060608]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-3">
+              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-amber-400/40">
+                <Image
+                  src="/images/logo-m4h4.jpg"
+                  alt="M4H4 Trans"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <h3 className="font-[var(--font-outfit)] text-lg font-extrabold tracking-wider gold-gradient-text">
+                  M4H4 TRANS
+                </h3>
+                <p className="text-xs tracking-[0.2em] text-zinc-400 uppercase">
+                  Car Rental
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+              Solusi sewa mobil terpercaya dengan armada bersih, terawat, dan harga
+              transparan. Siap menemani perjalanan bisnis maupun liburan keluarga Anda.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-300">
+              Menu Cepat
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
+              <li>
+                <Link href="/#armada" className="hover:text-amber-300 transition-colors">
+                  Daftar Armada &amp; Harga
+                </Link>
+              </li>
+              <li>
+                <Link href="/#syarat" className="hover:text-amber-300 transition-colors">
+                  Persyaratan Sewa (KTP &amp; Motor 2019+)
+                </Link>
+              </li>
+              <li>
+                <Link href="/cek-pesanan" className="hover:text-amber-300 transition-colors">
+                  Cek Status Pemesanan
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 hover:text-amber-300 transition-colors"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Dashboard Admin
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-300">
+              Kontak &amp; Layanan
+            </h4>
+            <ul className="mt-4 space-y-3 text-sm text-zinc-400">
+              <li className="flex items-start gap-2.5">
+                <Phone className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <a
+                  href={`https://wa.me/${cleanWa}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-amber-300 transition-colors"
+                >
+                  WhatsApp: +{cleanWa}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>{address}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+          <p>&copy; {new Date().getFullYear()} M4H4 Trans Car Rental. All rights reserved.</p>
+          <p>Syarat wajib: KTP Asli &amp; Motor Jaminan Tahun 2019 ke Atas.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
