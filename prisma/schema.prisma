@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}
+
+model Car {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  name         String
+  brand        String
+  category     String
+  pricePerDay  Int
+  transmission String
+  seats        Int
+  fuelType     String
+  year         Int
+  plateNumber  String?
+  imageUrl     String
+  description  String
+  features     String[]
+  isAvailable  Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+
+  @@map("cars")
+}
+
+model Booking {
+  id                  String        @id @default(cuid())
+  bookingCode         String        @unique
+  carId               String
+  car                 Car           @relation(fields: [carId], references: [id], onDelete: Cascade)
+  customerName        String
+  customerPhone       String
+  customerKtpNumber   String
+  customerAddress     String
+  guaranteeMotorBrand String
+  guaranteeMotorYear  Int
+  guaranteeMotorPlate String
+  startDate           DateTime
+  endDate             DateTime
+  totalDays           Int
+  withDriver          Boolean       @default(false)
+  totalPrice          Int
+  notes               String?
+  status              BookingStatus @default(PENDING)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([bookingCode])
+  @@index([carId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model RentalSetting {
+  id                String   @id @default("default")
+  businessName      String   @default("M4H4 Trans")
+  whatsappNumber    String   @default("6281234567890")
+  bankName          String   @default("BCA")
+  bankAccountNumber String   @default("1234567890")
+  bankAccountHolder String   @default("M4H4 Trans")
+  address           String   @default("Hubungi admin via WhatsApp untuk lokasi garasi & serah terima unit")
+  driverFeePerDay   Int      @default(150000)
+  updatedAt         DateTime @updatedAt
+
+  @@map("rental_settings")
+}

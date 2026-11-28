@@ -1,0 +1,183 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getAdminSession } from "@/lib/auth";
+import { createBookingSchema } from "@/lib/validation";
+import { calculateDays, generateBookingCode } from "@/lib/format";
+
+function maskKtp(ktp: string): string {
+  if (ktp.length < 8) return "****";
+  return `${ktp.slice(0, 4)}********${ktp.slice(-4)}`;
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const code = request.nextUrl.searchParams.get("code")?.trim().toUpperCase();
+
+    if (code) {
+      const booking = await prisma.booking.findUnique({
+        where: { bookingCode: code },
+        include: { car: true },
+      });
+
+      if (!booking) {
+        return NextResponse.json(
+          { error: "Kode booking tidak ditemukan. Periksa kembali kode Anda." },
+          { status: 404 }
+        );
+      }
+
+      const setting = await prisma.rentalSetting.findUnique({
+        where: { id: "default" },
+      });
+
+      return NextResponse.json({
+        booking: {
+          ...booking,
+          customerKtpNumber: maskKtp(booking.customerKtpNumber),
+        },
+        setting,
+      });
+    }
+
+    const admin = await getAdminSession();
+    if (!admin) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const status = request.nextUrl.searchParams.get("status");
+    const bookings = await prisma.booking.findMany({
+      where:
+        status && status !== "ALL"
+          ? { status: status as "PENDING" | "CONFIRMED" | "ONGOING" | "COMPLETED" | "CANCELLED" }
+          : undefined,
+      include: { car: true },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json({ bookings });
+  } catch (error) {
+    console.error("GET /api/bookings error:", error);
+    return NextResponse.json(
+      { error: "Gagal memuat data pesanan" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const parsed = createBookingSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          error: parsed.error.issues[0]?.message || "Data pemesanan tidak valid",
+          issues: parsed.error.issues,
+        },
+        { status: 400 }
+      );
+    }
+
+    const data = parsed.data;
+    const startDate = new Date(data.startDate);
+    const endDate = new Date(data.endDate);
+
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return NextResponse.json(
+        { error: "Format tanggal sewa tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    if (endDate < startDate) {
+      return NextResponse.json(
+        { error: "Tanggal selesai harus sama atau setelah tanggal mulai sewa" },
+        { status: 400 }
+      );
+    }
+
+    const car = await prisma.car.findUnique({ where: { id: data.carId } });
+    if (!car) {
+      return NextResponse.json(
+        { error: "Armada mobil tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    if (!car.isAvailable) {
+      return NextResponse.json(
+        { error: "Maaf, unit ini sedang tidak tersedia untuk disewa" },
+        { status: 409 }
+      );
+    }
+
+    // Check overlapping active bookings (CONFIRMED or ONGOING)
+    const overlapping = await prisma.booking.findFirst({
+      where: {
+        carId: car.id,
+        status: { in: ["CONFIRMED", "ONGOING"] },
+        AND: [
+          { startDate: { lte: endDate } },
+          { endDate: { gte: startDate } },
+        ],
+      },
+    });
+
+    if (overlapping) {
+      return NextResponse.json(
+        {
+          error:
+            "Unit ini sudah terjadwal di rentang tanggal tersebut. Silakan pilih tanggal lain atau unit lainnya.",
+        },
+        { status: 409 }
+      );
+    }
+
+    const setting = await prisma.rentalSetting.findUnique({
+      where: { id: "default" },
+    });
+
+    const totalDays = calculateDays(startDate, endDate);
+    const driverFee = data.withDriver ? setting?.driverFeePerDay ?? 150000 : 0;
+    const totalPrice = (car.pricePerDay + driverFee) * totalDays;
+
+    // Ensure unique booking code
+    let bookingCode = generateBookingCode();
+    for (let i = 0; i < 5; i++) {
+      const exists = await prisma.booking.findUnique({ where: { bookingCode } });
+      if (!exists) break;
+      bookingCode = generateBookingCode();
+    }
+
+    const booking = await prisma.booking.create({
+      data: {
+        bookingCode,
+        carId: car.id,
+        customerName: data.customerName,
+        customerPhone: data.customerPhone,
+        customerKtpNumber: data.customerKtpNumber,
+        customerAddress: data.customerAddress,
+        guaranteeMotorBrand: data.guaranteeMotorBrand,
+        guaranteeMotorYear: data.guaranteeMotorYear,
+        guaranteeMotorPlate: data.guaranteeMotorPlate.toUpperCase(),
+        startDate,
+        endDate,
+        totalDays,
+        withDriver: data.withDriver,
+        totalPrice,
+        notes: data.notes || null,
+        status: "PENDING",
+      },
+      include: { car: true },
+    });
+
+    return NextResponse.json({ booking, setting }, { status: 201 });
+  } catch (error) {
+    console.error("POST /api/bookings error:", error);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan saat menyimpan pesanan" },
+      { status: 500 }
+    );
+  }
+}
