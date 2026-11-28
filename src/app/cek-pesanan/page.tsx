@@ -184,7 +184,7 @@ function CekPesananContent() {
           )}
 
           {booking && statusMeta && (
-            <div className="mt-8 space-y-6 border-t border-[#d4af37]/20 dark:border-zinc-800 pt-6">
+            <div className="animate-fade-up mt-8 space-y-6 border-t border-[#d4af37]/20 dark:border-zinc-800 pt-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">Kode Booking</p>

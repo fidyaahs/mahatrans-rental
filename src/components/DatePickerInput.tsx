@@ -137,7 +137,7 @@ export default function DatePickerInput({
       </button>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[#d4af37]/35 bg-[#faf8f3] p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80">
+        <div className="animate-popover-in absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[#d4af37]/35 bg-[#faf8f3] p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-3">
             <button

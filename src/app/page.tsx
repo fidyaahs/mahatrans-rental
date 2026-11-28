@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FleetSection from "@/components/FleetSection";
+import ScrollReveal from "@/components/ScrollReveal";
 import { formatRupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +68,7 @@ export default async function HomePage() {
 
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-22 lg:px-8 relative">
             <div className="grid gap-12 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-7 space-y-6">
+              <ScrollReveal className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-4 py-1.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300">
                   <Sparkles className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                   M4H4 Trans Car Rental • Booking Online 24/7
@@ -128,10 +129,10 @@ export default async function HomePage() {
                     <p className="text-xs text-zinc-600 dark:text-zinc-400">Konfirmasi WA</p>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
 
-              {/* Hero Right Card — Seamless frameless edge-to-edge design (no box-in-box!) */}
-              <div className="lg:col-span-5">
+              {/* Hero Right Card — Seamless frameless edge-to-edge design */}
+              <ScrollReveal delayMs={120} className="lg:col-span-5">
                 <div className="luxury-card relative overflow-hidden rounded-3xl">
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
                     <Image
@@ -187,7 +188,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>
@@ -201,7 +202,7 @@ export default async function HomePage() {
           className="border-y border-[#d4af37]/20 bg-[#ece9e0]/70 dark:bg-[#0d0d11] py-20 sm:py-24 transition-colors"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-14">
+            <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#8a6a10] dark:text-amber-300">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                 Ketentuan Sewa
@@ -213,10 +214,10 @@ export default async function HomePage() {
                 Proses mudah dan tidak berbelit. Cukup siapkan persyaratan utama
                 berikut saat pengambilan unit mobil:
               </p>
-            </div>
+            </ScrollReveal>
 
             <div className="grid gap-6 md:grid-cols-3">
-              <div className="luxury-card rounded-2xl p-6 space-y-4">
+              <ScrollReveal delayMs={0} className="luxury-card rounded-2xl p-6 space-y-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#9e7812] dark:text-amber-300">
                   <IdCard className="h-6 w-6" />
                 </div>
@@ -229,9 +230,9 @@ export default async function HomePage() {
                   yang masih berlaku sesuai identitas pemesan sebagai dokumen
                   verifikasi resmi selama masa sewa.
                 </p>
-              </div>
+              </ScrollReveal>
 
-              <div className="luxury-card rounded-2xl p-6 space-y-4 border-[#d4af37]/40">
+              <ScrollReveal delayMs={100} className="luxury-card rounded-2xl p-6 space-y-4 border-[#d4af37]/40">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#9e7812] dark:text-amber-300">
                   <Bike className="h-6 w-6" />
                 </div>
@@ -246,9 +247,9 @@ export default async function HomePage() {
                   beserta STNK asli dalam kondisi normal selama masa penyewaan
                   berlangsung.
                 </p>
-              </div>
+              </ScrollReveal>
 
-              <div className="luxury-card rounded-2xl p-6 space-y-4">
+              <ScrollReveal delayMs={200} className="luxury-card rounded-2xl p-6 space-y-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#9e7812] dark:text-amber-300">
                   <Clock className="h-6 w-6" />
                 </div>
@@ -260,7 +261,7 @@ export default async function HomePage() {
                   sesuai jadwal dan kondisi awal agar jaminan dapat langsung
                   diambil kembali.
                 </p>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>
@@ -268,14 +269,14 @@ export default async function HomePage() {
         {/* HOW TO BOOK SECTION */}
         <section id="cara-sewa" className="py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-14">
+            <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
               <h2 className="font-[var(--font-outfit)] text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white">
                 Cara Booking di M4H4 Trans
               </h2>
               <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
                 Tanpa perlu daftar akun — cukup 3 langkah cepat dari HP Anda.
               </p>
-            </div>
+            </ScrollReveal>
 
             <div className="grid gap-6 md:grid-cols-3">
               {[
@@ -294,9 +295,10 @@ export default async function HomePage() {
                   title: "Konfirmasi & Ambil Unit",
                   desc: "Dapatkan Kode Booking, konfirmasi lewat tombol WhatsApp, lalu serah terima unit dengan KTP & motor jaminan.",
                 },
-              ].map((item) => (
-                <div
+              ].map((item, idx) => (
+                <ScrollReveal
                   key={item.step}
+                  delayMs={idx * 100}
                   className="luxury-card rounded-2xl p-6 relative"
                 >
                   <span className="font-[var(--font-outfit)] text-4xl font-extrabold text-[#d4af37]/35">
@@ -309,7 +311,7 @@ export default async function HomePage() {
                   <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     {item.desc}
                   </p>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
