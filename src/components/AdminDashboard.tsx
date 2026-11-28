@@ -139,7 +139,7 @@ export default function AdminDashboard({
   const today = new Date();
   const [recapMonth, setRecapMonth] = useState<string>(
     String(today.getMonth())
-  ); // "ALL" or "0".."11"
+  );
   const [recapYear, setRecapYear] = useState<string>(
     String(today.getFullYear())
   );
@@ -274,7 +274,6 @@ export default function AdminDashboard({
     }
   }
 
-  // Optimistic UI toggle for car availability
   async function handleToggleCarAvailability(car: CarItem) {
     const nextState = !car.isAvailable;
     setCars((prev) =>
@@ -443,13 +442,16 @@ export default function AdminDashboard({
   for (let i = 0; i < firstDayOfCalMonth; i++) calendarCells.push(null);
   for (let d = 1; d <= daysInCalMonth; d++) calendarCells.push(d);
 
+  const fieldInputCls =
+    "w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none";
+
   // LOGIN SCREEN
   if (!admin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#09090b] p-4 transition-colors">
+      <div className="min-h-screen flex items-center justify-center bg-[#f3f1ec] dark:bg-[#09090b] p-4 transition-colors">
         <div className="luxury-card w-full max-w-md rounded-2xl p-8 space-y-6">
           <div className="flex flex-col items-center text-center">
-            <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-amber-500/40 bg-zinc-900 mb-3">
+            <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-zinc-900 mb-3">
               <Image
                 src="/images/logo-m4h4.jpg"
                 alt="M4H4 Trans"
@@ -461,7 +463,7 @@ export default function AdminDashboard({
             <h1 className="font-[var(--font-outfit)] text-2xl font-extrabold gold-gradient-text">
               Admin M4H4 Trans
             </h1>
-            <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               Masuk untuk mengelola armada, pesanan sewa, &amp; kalender jadwal.
             </p>
           </div>
@@ -474,7 +476,7 @@ export default function AdminDashboard({
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Username
               </label>
               <input
@@ -482,11 +484,11 @@ export default function AdminDashboard({
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                className={fieldInputCls}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Password
               </label>
               <input
@@ -495,7 +497,7 @@ export default function AdminDashboard({
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                className={fieldInputCls}
               />
             </div>
             <button
@@ -517,7 +519,7 @@ export default function AdminDashboard({
           <div className="pt-2 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:text-[#9e7812] dark:hover:text-amber-300"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Kembali ke Halaman Customer
@@ -541,12 +543,12 @@ export default function AdminDashboard({
       : bookings.filter((b) => b.status === statusFilter);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-slate-900 dark:text-zinc-100 transition-colors">
+    <div className="min-h-screen bg-[#f3f1ec] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-amber-500/20 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#f3f1ec]/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-amber-500/40 bg-zinc-900">
+            <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
               <Image
                 src="/images/logo-m4h4.jpg"
                 alt="M4H4 Trans"
@@ -559,7 +561,7 @@ export default function AdminDashboard({
               <h1 className="font-[var(--font-outfit)] text-base font-extrabold gold-gradient-text">
                 ADMIN M4H4 TRANS
               </h1>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Halo, {admin.name}
               </p>
             </div>
@@ -569,31 +571,31 @@ export default function AdminDashboard({
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
               title="Ganti Tema"
             >
               {theme === "dark" ? (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <Sun className="h-3.5 w-3.5 text-[#f3d37a]" />
                   <span className="hidden sm:inline">Terang</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-amber-600" />
+                  <Moon className="h-3.5 w-3.5 text-[#9e7812]" />
                   <span className="hidden sm:inline">Gelap</span>
                 </>
               )}
             </button>
             <Link
               href="/"
-              className="rounded-lg border border-slate-300 dark:border-zinc-800 bg-white dark:bg-transparent px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300"
+              className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-transparent px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
             >
               Lihat Website
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               Keluar
@@ -603,7 +605,7 @@ export default function AdminDashboard({
       </header>
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-400 dark:border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300 shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-[#faf8f3] dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
           <CheckCircle2 className="h-4 w-4" />
           {toast}
         </div>
@@ -613,23 +615,23 @@ export default function AdminDashboard({
         {/* Stats Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Total Pesanan
             </p>
-            <p className="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white">
+            <p className="mt-1 text-3xl font-extrabold text-zinc-900 dark:text-white">
               {bookings.length}
             </p>
           </div>
           <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Menunggu Konfirmasi
             </p>
-            <p className="mt-1 text-3xl font-extrabold text-amber-600 dark:text-amber-300">
+            <p className="mt-1 text-3xl font-extrabold gold-gradient-text">
               {pendingCount}
             </p>
           </div>
           <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Sedang Disewa
             </p>
             <p className="mt-1 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -637,7 +639,7 @@ export default function AdminDashboard({
             </p>
           </div>
           <div className="luxury-card rounded-2xl p-5">
-            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Total Pendapatan
             </p>
             <p className="mt-1 text-2xl font-extrabold gold-gradient-text">
@@ -647,14 +649,14 @@ export default function AdminDashboard({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-zinc-800 pb-4">
+        <div className="flex flex-wrap gap-2 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-4">
           <button
             type="button"
             onClick={() => setActiveTab("bookings")}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "bookings"
                 ? "gold-button shadow-sm"
-                : "border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 text-slate-700 dark:text-zinc-300 hover:border-amber-500"
+                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
             <ClipboardList className="h-4 w-4" />
@@ -666,7 +668,7 @@ export default function AdminDashboard({
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "calendar"
                 ? "gold-button shadow-sm"
-                : "border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 text-slate-700 dark:text-zinc-300 hover:border-amber-500"
+                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
             <CalendarDays className="h-4 w-4" />
@@ -678,7 +680,7 @@ export default function AdminDashboard({
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "cars"
                 ? "gold-button shadow-sm"
-                : "border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 text-slate-700 dark:text-zinc-300 hover:border-amber-500"
+                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
             <CarIcon className="h-4 w-4" />
@@ -690,7 +692,7 @@ export default function AdminDashboard({
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "settings"
                 ? "gold-button shadow-sm"
-                : "border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 text-slate-700 dark:text-zinc-300 hover:border-amber-500"
+                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
             }`}
           >
             <Settings className="h-4 w-4" />
@@ -699,8 +701,8 @@ export default function AdminDashboard({
         </div>
 
         {loadingData ? (
-          <div className="flex items-center justify-center py-20 text-slate-500 dark:text-zinc-400 gap-2">
-            <Loader2 className="h-5 w-5 animate-spin text-amber-500" />
+          <div className="flex items-center justify-center py-20 text-zinc-500 dark:text-zinc-400 gap-2">
+            <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
             Memuat data dari database...
           </div>
         ) : activeTab === "bookings" ? (
@@ -708,13 +710,13 @@ export default function AdminDashboard({
             {/* MONTHLY RECAP EXPORT BAR (EXCEL & PDF) */}
             <div className="luxury-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                   Download Rekap Bulanan (Excel &amp; PDF)
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
                   Periode <strong>{recapPeriodLabel}</strong>:{" "}
                   <strong>{recapBookings.length} pesanan</strong> • Pendapatan:{" "}
-                  <strong className="text-amber-700 dark:text-amber-300">
+                  <strong className="text-[#9e7812] dark:text-amber-300">
                     {formatRupiah(recapRevenue)}
                   </strong>
                 </p>
@@ -726,22 +728,25 @@ export default function AdminDashboard({
                   <select
                     value={recapMonth}
                     onChange={(e) => setRecapMonth(e.target.value)}
-                    className="appearance-none rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 dark:text-white focus:border-amber-500 focus:outline-none cursor-pointer"
+                    className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
-                    <option value="ALL" className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white">
+                    <option
+                      value="ALL"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
                       Semua Bulan
                     </option>
                     {MONTH_NAMES.map((mName, idx) => (
                       <option
                         key={mName}
                         value={String(idx)}
-                        className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white"
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
                       >
                         {mName}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                 </div>
 
                 {/* Year Select */}
@@ -749,19 +754,19 @@ export default function AdminDashboard({
                   <select
                     value={recapYear}
                     onChange={(e) => setRecapYear(e.target.value)}
-                    className="appearance-none rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 dark:text-white focus:border-amber-500 focus:outline-none cursor-pointer"
+                    className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     {["2025", "2026", "2027"].map((yr) => (
                       <option
                         key={yr}
                         value={yr}
-                        className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white"
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
                       >
                         {yr}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                 </div>
 
                 {/* Download Excel Button */}
@@ -802,8 +807,8 @@ export default function AdminDashboard({
                     onClick={() => setStatusFilter(st)}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
                       statusFilter === st
-                        ? "border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300"
-                        : "border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+                        ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300"
+                        : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                     }`}
                   >
                     {st === "ALL" ? "Semua" : BOOKING_STATUS_META[st]?.label || st}
@@ -813,7 +818,7 @@ export default function AdminDashboard({
             </div>
 
             {filteredBookings.length === 0 ? (
-              <div className="luxury-card rounded-2xl p-12 text-center text-slate-500 dark:text-zinc-400">
+              <div className="luxury-card rounded-2xl p-12 text-center text-zinc-500 dark:text-zinc-400">
                 Belum ada pesanan sewa pada kategori ini.
               </div>
             ) : (
@@ -831,7 +836,7 @@ export default function AdminDashboard({
                     >
                       <div className="space-y-2.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">
+                          <span className="font-mono text-sm font-bold text-[#9e7812] dark:text-amber-300">
                             {b.bookingCode}
                           </span>
                           <span
@@ -839,61 +844,61 @@ export default function AdminDashboard({
                           >
                             {meta.label}
                           </span>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-zinc-500">
                             {formatDateId(b.createdAt)}
                           </span>
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-3 text-xs pt-1">
                           <div className="space-y-1">
-                            <p className="text-slate-500 uppercase font-semibold">
+                            <p className="text-zinc-500 uppercase font-semibold">
                               Penyewa
                             </p>
-                            <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            <p className="text-sm font-bold text-zinc-900 dark:text-white">
                               {b.customerName}
                             </p>
-                            <p className="text-slate-700 dark:text-zinc-300">
+                            <p className="text-zinc-700 dark:text-zinc-300">
                               WA: {b.customerPhone}
                             </p>
-                            <p className="font-mono text-slate-600 dark:text-zinc-400">
+                            <p className="font-mono text-zinc-600 dark:text-zinc-400">
                               NIK: {b.customerKtpNumber}
                             </p>
-                            <p className="text-slate-600 dark:text-zinc-400">
+                            <p className="text-zinc-600 dark:text-zinc-400">
                               {b.customerAddress}
                             </p>
                           </div>
 
                           <div className="space-y-1">
-                            <p className="text-slate-500 uppercase font-semibold">
+                            <p className="text-zinc-500 uppercase font-semibold">
                               Armada &amp; Jadwal
                             </p>
-                            <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
+                            <p className="text-sm font-bold text-[#9e7812] dark:text-amber-200">
                               {b.car.name}
                             </p>
-                            <p className="text-slate-700 dark:text-zinc-300">
+                            <p className="text-zinc-700 dark:text-zinc-300">
                               {formatDateId(b.startDate)} – {formatDateId(b.endDate)}
                             </p>
-                            <p className="text-slate-600 dark:text-zinc-400">
+                            <p className="text-zinc-600 dark:text-zinc-400">
                               {b.totalDays} hari •{" "}
                               {b.withDriver ? "Dengan Sopir" : "Lepas Kunci"}
                             </p>
-                            <p className="text-base font-extrabold text-amber-700 dark:text-amber-300 pt-1">
+                            <p className="text-base font-extrabold gold-gradient-text pt-1">
                               {formatRupiah(b.totalPrice)}
                             </p>
                           </div>
 
                           <div className="space-y-1">
-                            <p className="text-slate-500 uppercase font-semibold">
+                            <p className="text-zinc-500 uppercase font-semibold">
                               Motor Jaminan (2019+)
                             </p>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                               {b.guaranteeMotorBrand} ({b.guaranteeMotorYear})
                             </p>
-                            <p className="font-mono text-slate-700 dark:text-zinc-300">
+                            <p className="font-mono text-zinc-700 dark:text-zinc-300">
                               Plat: {b.guaranteeMotorPlate}
                             </p>
                             {b.notes && (
-                              <p className="text-slate-500 dark:text-zinc-400 italic pt-1">
+                              <p className="text-zinc-500 dark:text-zinc-400 italic pt-1">
                                 Catatan: {b.notes}
                               </p>
                             )}
@@ -902,34 +907,49 @@ export default function AdminDashboard({
                       </div>
 
                       {/* Admin Actions */}
-                      <div className="flex flex-col justify-between gap-3 lg:w-60 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-zinc-800 pt-4 lg:pt-0 lg:pl-5">
+                      <div className="flex flex-col justify-between gap-3 lg:w-60 border-t lg:border-t-0 lg:border-l border-[#d4af37]/20 dark:border-zinc-800 pt-4 lg:pt-0 lg:pl-5">
                         <div>
-                          <label className="block text-[11px] uppercase text-slate-500 mb-1.5 font-semibold">
+                          <label className="block text-[11px] uppercase text-zinc-500 mb-1.5 font-semibold">
                             Ubah Status
                           </label>
                           <div className="relative">
                             <select
                               value={b.status}
                               onChange={(e) => handleStatusChange(b, e.target.value)}
-                              className="w-full appearance-none rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3.5 pr-10 py-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none cursor-pointer"
+                              className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-10 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                             >
-                              <option value="PENDING" className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white">
+                              <option
+                                value="PENDING"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
                                 Menunggu Konfirmasi
                               </option>
-                              <option value="CONFIRMED" className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white">
+                              <option
+                                value="CONFIRMED"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
                                 Dikonfirmasi
                               </option>
-                              <option value="ONGOING" className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white">
+                              <option
+                                value="ONGOING"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
                                 Sedang Disewa
                               </option>
-                              <option value="COMPLETED" className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white">
+                              <option
+                                value="COMPLETED"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
                                 Selesai
                               </option>
-                              <option value="CANCELLED" className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white">
+                              <option
+                                value="CANCELLED"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
                                 Dibatalkan
                               </option>
                             </select>
-                            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 dark:text-zinc-400" />
+                            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
                           </div>
                         </div>
 
@@ -940,7 +960,7 @@ export default function AdminDashboard({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-400 dark:border-emerald-500/40 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/25"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
                             Chat WA
@@ -948,7 +968,7 @@ export default function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => handleDeleteBooking(b.id)}
-                            className="rounded-xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-2 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 cursor-pointer"
+                            className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-2 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
                             title="Hapus Pesanan"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -967,10 +987,10 @@ export default function AdminDashboard({
             <div className="lg:col-span-8 luxury-card rounded-2xl p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                     {MONTH_NAMES[calMonth]} {calYear}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Klik tanggal untuk melihat detail unit yang disewa.
                   </p>
                 </div>
@@ -983,7 +1003,7 @@ export default function AdminDashboard({
                       setCalMonth(now.getMonth());
                       setSelectedCalDate(toDateOnlyStr(now));
                     }}
-                    className="rounded-lg border border-slate-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
+                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-transparent px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                   >
                     Hari Ini
                   </button>
@@ -997,7 +1017,7 @@ export default function AdminDashboard({
                         setCalMonth((m) => m - 1);
                       }
                     }}
-                    className="rounded-lg border border-slate-300 dark:border-zinc-700 p-1.5 text-slate-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
+                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-transparent p-1.5 text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                     aria-label="Bulan sebelumnya"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1012,7 +1032,7 @@ export default function AdminDashboard({
                         setCalMonth((m) => m + 1);
                       }
                     }}
-                    className="rounded-lg border border-slate-300 dark:border-zinc-700 p-1.5 text-slate-700 dark:text-zinc-300 hover:border-amber-500 cursor-pointer"
+                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-transparent p-1.5 text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                     aria-label="Bulan berikutnya"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1025,7 +1045,7 @@ export default function AdminDashboard({
                 {DAY_NAMES.map((dn) => (
                   <div
                     key={dn}
-                    className="text-xs font-bold uppercase text-slate-500 dark:text-zinc-400 py-1"
+                    className="text-xs font-bold uppercase text-zinc-500 dark:text-zinc-400 py-1"
                   >
                     {dn}
                   </div>
@@ -1053,22 +1073,22 @@ export default function AdminDashboard({
                       onClick={() => setSelectedCalDate(iso)}
                       className={`min-h-[82px] rounded-xl border p-1.5 text-left flex flex-col gap-1 transition-all cursor-pointer ${
                         isSelected
-                          ? "border-amber-500 bg-amber-50 dark:bg-amber-500/10 ring-2 ring-amber-500/30"
-                          : "border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 hover:border-amber-500/50"
+                          ? "border-[#d4af37] bg-[#d4af37]/15 ring-2 ring-[#d4af37]/30"
+                          : "soft-subcard hover:border-[#d4af37]/50"
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span
                           className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${
                             isToday
-                              ? "bg-amber-500 text-white dark:text-zinc-950"
-                              : "text-slate-800 dark:text-zinc-200"
+                              ? "gold-button"
+                              : "text-zinc-800 dark:text-zinc-200"
                           }`}
                         >
                           {day}
                         </span>
                         {dayBookings.length > 0 && (
-                          <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                          <span className="text-[10px] font-bold text-[#9e7812] dark:text-amber-300">
                             {dayBookings.length} unit
                           </span>
                         )}
@@ -1078,12 +1098,12 @@ export default function AdminDashboard({
                         {dayBookings.slice(0, 2).map((bk) => {
                           const chipColor =
                             bk.status === "ONGOING"
-                              ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200"
+                              ? "bg-emerald-500/20 text-emerald-900 dark:text-emerald-200"
                               : bk.status === "CONFIRMED"
-                              ? "bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
+                              ? "bg-sky-500/20 text-sky-900 dark:text-sky-200"
                               : bk.status === "COMPLETED"
-                              ? "bg-slate-200 text-slate-800 dark:bg-zinc-700 dark:text-zinc-200"
-                              : "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200";
+                              ? "bg-zinc-400/30 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-200"
+                              : "bg-[#d4af37]/25 text-zinc-900 dark:text-amber-200";
                           return (
                             <div
                               key={bk.id}
@@ -1097,7 +1117,7 @@ export default function AdminDashboard({
                           );
                         })}
                         {dayBookings.length > 2 && (
-                          <div className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 px-1">
+                          <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 px-1">
                             +{dayBookings.length - 2} lainnya
                           </div>
                         )}
@@ -1108,9 +1128,9 @@ export default function AdminDashboard({
               </div>
 
               {/* Legend */}
-              <div className="mt-4 pt-4 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-zinc-400">
+              <div className="mt-4 pt-4 border-t border-[#d4af37]/20 dark:border-zinc-800 flex flex-wrap gap-3 text-[11px] text-zinc-600 dark:text-zinc-400">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Menunggu
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#d4af37]" /> Menunggu
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-sky-400" /> Dikonfirmasi
@@ -1119,7 +1139,7 @@ export default function AdminDashboard({
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Sedang Disewa
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" /> Selesai
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-400" /> Selesai
                 </span>
               </div>
             </div>
@@ -1127,16 +1147,16 @@ export default function AdminDashboard({
             {/* Selected Date Detail Side Panel */}
             <div className="lg:col-span-4 luxury-card rounded-2xl p-5 space-y-4 h-fit">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
                   Unit Disewa Pada Tanggal
                 </p>
-                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
+                <h3 className="text-lg font-extrabold text-zinc-900 dark:text-white mt-0.5">
                   {formatDateId(selectedCalDate)}
                 </h3>
               </div>
 
               {selectedDateBookings.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 p-6 text-center text-xs text-slate-500 dark:text-zinc-400">
+                <div className="rounded-xl border border-dashed border-[#d4af37]/30 dark:border-zinc-700 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
                   Tidak ada jadwal sewa pada tanggal ini. Semua unit kosong.
                 </div>
               ) : (
@@ -1150,10 +1170,10 @@ export default function AdminDashboard({
                     return (
                       <div
                         key={b.id}
-                        className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/70 p-3.5 space-y-2"
+                        className="rounded-xl soft-subcard p-3.5 space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-sm text-slate-900 dark:text-white">
+                          <span className="font-bold text-sm text-zinc-900 dark:text-white">
                             {b.car.name}
                           </span>
                           <span
@@ -1162,14 +1182,14 @@ export default function AdminDashboard({
                             {meta.label}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-600 dark:text-zinc-400 space-y-0.5">
+                        <div className="text-xs text-zinc-600 dark:text-zinc-400 space-y-0.5">
                           <p>
                             Penyewa:{" "}
-                            <strong className="text-slate-900 dark:text-zinc-200">
+                            <strong className="text-zinc-900 dark:text-zinc-200">
                               {b.customerName}
                             </strong>
                           </p>
-                          <p className="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                          <p className="font-mono text-[11px] font-bold text-[#9e7812] dark:text-amber-300">
                             {b.bookingCode}
                           </p>
                           <p>
@@ -1198,7 +1218,7 @@ export default function AdminDashboard({
         ) : activeTab === "cars" ? (
           <div className="space-y-5">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                 Daftar Armada Mobil
               </h2>
               <button
@@ -1229,7 +1249,7 @@ export default function AdminDashboard({
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-amber-700 dark:text-amber-300 font-bold">
+                        <span className="text-[11px] text-[#9e7812] dark:text-amber-300 font-bold">
                           {car.category}
                         </span>
                         <button
@@ -1237,34 +1257,34 @@ export default function AdminDashboard({
                           onClick={() => handleToggleCarAvailability(car)}
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border cursor-pointer ${
                             car.isAvailable
-                              ? "bg-emerald-100 border-emerald-300 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-300"
-                              : "bg-rose-100 border-rose-300 text-rose-800 dark:bg-rose-500/15 dark:border-rose-500/40 dark:text-rose-300"
+                              ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-800 dark:text-emerald-300"
+                              : "bg-rose-500/15 border-rose-500/40 text-rose-800 dark:text-rose-300"
                           }`}
                         >
                           {car.isAvailable ? "Tersedia" : "Tidak Tersedia"}
                         </button>
                       </div>
-                      <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
+                      <h3 className="mt-1 text-base font-bold text-zinc-900 dark:text-white">
                         {car.name}
                       </h3>
-                      <p className="text-lg font-extrabold text-amber-700 dark:text-amber-300">
+                      <p className="text-lg font-extrabold gold-gradient-text">
                         {formatRupiah(car.pricePerDay)}
-                        <span className="text-xs font-normal text-slate-500 dark:text-zinc-400">
+                        <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
                           {" "}
                           /hari
                         </span>
                       </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
+                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                         {car.seats} kursi • {car.transmission} • {car.fuelType} •{" "}
                         {car.year}
                       </p>
                     </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+                    <div className="flex gap-2 pt-2 border-t border-[#d4af37]/20 dark:border-zinc-800">
                       <button
                         type="button"
                         onClick={() => openEditCar(car)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-900 py-2 text-xs font-semibold text-slate-800 dark:text-zinc-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300 cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-zinc-900 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                         Edit
@@ -1272,7 +1292,7 @@ export default function AdminDashboard({
                       <button
                         type="button"
                         onClick={() => handleDeleteCar(car)}
-                        className="inline-flex items-center justify-center rounded-xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20 cursor-pointer"
+                        className="inline-flex items-center justify-center rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
                         title="Hapus"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1290,10 +1310,10 @@ export default function AdminDashboard({
               className="luxury-card max-w-2xl rounded-2xl p-6 space-y-5"
             >
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                   Pengaturan Kontak &amp; Pembayaran M4H4 Trans
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   Nomor WhatsApp dan rekening di sini otomatis ditampilkan ke
                   customer setelah booking.
                 </p>
@@ -1301,7 +1321,7 @@ export default function AdminDashboard({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Nama Rental
                   </label>
                   <input
@@ -1311,11 +1331,11 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setSetting({ ...setting, businessName: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Nomor WhatsApp Admin (format 628xxx)
                   </label>
                   <input
@@ -1325,14 +1345,14 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setSetting({ ...setting, whatsappNumber: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Nama Bank
                   </label>
                   <input
@@ -1342,11 +1362,11 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setSetting({ ...setting, bankName: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     No. Rekening
                   </label>
                   <input
@@ -1356,11 +1376,11 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setSetting({ ...setting, bankAccountNumber: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Atas Nama
                   </label>
                   <input
@@ -1370,14 +1390,14 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setSetting({ ...setting, bankAccountHolder: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Biaya Tambahan Sopir / Hari (Rp)
                   </label>
                   <input
@@ -1391,11 +1411,11 @@ export default function AdminDashboard({
                         driverFeePerDay: Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Alamat Garasi / Lokasi Pengambilan
                   </label>
                   <input
@@ -1405,7 +1425,7 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setSetting({ ...setting, address: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
               </div>
@@ -1426,17 +1446,17 @@ export default function AdminDashboard({
       {/* POP-UP MODAL WHEN STATUS IS UPDATED */}
       {statusPopup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-amber-500/35 bg-white dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 border border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-400">
+          <div className="w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
-              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+              <h3 className="text-xl font-extrabold text-zinc-900 dark:text-white">
                 Status Pesanan Diperbarui!
               </h3>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-zinc-400">
+              <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
                 Pesanan{" "}
-                <strong className="font-mono text-amber-700 dark:text-amber-300">
+                <strong className="font-mono text-[#9e7812] dark:text-amber-300">
                   {statusPopup.bookingCode}
                 </strong>{" "}
                 ({statusPopup.carName} – {statusPopup.customerName}) berhasil diubah
@@ -1467,15 +1487,15 @@ export default function AdminDashboard({
       {/* ADD / EDIT CAR MODAL */}
       {showCarForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative my-8 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-amber-500/30 bg-white dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="relative my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
+              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                 {carForm.id ? "Edit Data Mobil" : "Tambah Mobil Baru"}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCarForm(false)}
-                className="p-1.5 text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white"
+                className="p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1484,7 +1504,7 @@ export default function AdminDashboard({
             <form onSubmit={handleSaveCar} className="space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Nama Mobil *
                   </label>
                   <input
@@ -1492,11 +1512,11 @@ export default function AdminDashboard({
                     required
                     value={carForm.name}
                     onChange={(e) => setCarForm({ ...carForm, name: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Merk *
                   </label>
                   <input
@@ -1504,14 +1524,14 @@ export default function AdminDashboard({
                     required
                     value={carForm.brand}
                     onChange={(e) => setCarForm({ ...carForm, brand: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Kategori *
                   </label>
                   <input
@@ -1519,11 +1539,11 @@ export default function AdminDashboard({
                     required
                     value={carForm.category}
                     onChange={(e) => setCarForm({ ...carForm, category: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Harga / Hari (Rp) *
                   </label>
                   <input
@@ -1533,11 +1553,11 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setCarForm({ ...carForm, pricePerDay: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Tahun *
                   </label>
                   <input
@@ -1547,14 +1567,14 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setCarForm({ ...carForm, year: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Transmisi *
                   </label>
                   <input
@@ -1564,11 +1584,11 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setCarForm({ ...carForm, transmission: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Jumlah Kursi *
                   </label>
                   <input
@@ -1578,11 +1598,11 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setCarForm({ ...carForm, seats: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     Bahan Bakar *
                   </label>
                   <input
@@ -1592,13 +1612,13 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setCarForm({ ...carForm, fuelType: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                    className={fieldInputCls}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                   Path / URL Gambar *
                 </label>
                 <input
@@ -1606,12 +1626,12 @@ export default function AdminDashboard({
                   required
                   value={carForm.imageUrl}
                   onChange={(e) => setCarForm({ ...carForm, imageUrl: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                  className={fieldInputCls}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                   Deskripsi *
                 </label>
                 <textarea
@@ -1621,12 +1641,12 @@ export default function AdminDashboard({
                   onChange={(e) =>
                     setCarForm({ ...carForm, description: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                  className={fieldInputCls}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                   Fitur (pisahkan dengan koma)
                 </label>
                 <input
@@ -1635,15 +1655,15 @@ export default function AdminDashboard({
                   onChange={(e) =>
                     setCarForm({ ...carForm, featuresText: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-amber-500 focus:outline-none"
+                  className={fieldInputCls}
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-zinc-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setShowCarForm(false)}
-                  className="rounded-xl border border-slate-300 dark:border-zinc-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 cursor-pointer"
+                  className="rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 >
                   Batal
                 </button>

@@ -14,16 +14,17 @@ export default function Footer({
   const cleanWa = whatsappNumber.replace(/\D/g, "");
 
   return (
-    <footer className="mt-auto border-t border-amber-500/20 bg-zinc-100 dark:bg-[#060608] transition-colors">
+    <footer className="mt-auto border-t border-[#d4af37]/20 bg-[#eae6dc] dark:bg-[#060608] transition-colors">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-3">
-              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-amber-500/40 bg-zinc-900">
+              <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
                 <Image
                   src="/images/logo-m4h4.jpg"
                   alt="M4H4 Trans"
                   fill
+                  sizes="48px"
                   className="object-cover"
                 />
               </div>
@@ -43,14 +44,14 @@ export default function Footer({
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
               Menu Cepat
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-600 dark:text-zinc-400">
               <li>
                 <Link
                   href="/#armada"
-                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                  className="hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors"
                 >
                   Daftar Armada &amp; Harga
                 </Link>
@@ -58,7 +59,7 @@ export default function Footer({
               <li>
                 <Link
                   href="/#syarat"
-                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                  className="hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors"
                 >
                   Persyaratan Sewa (KTP &amp; Motor 2019+)
                 </Link>
@@ -66,7 +67,7 @@ export default function Footer({
               <li>
                 <Link
                   href="/cek-pesanan"
-                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                  className="hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors"
                 >
                   Cek Status Pemesanan
                 </Link>
@@ -75,30 +76,30 @@ export default function Footer({
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
               Kontak &amp; Layanan
             </h4>
             <ul className="mt-4 space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
               <li className="flex items-start gap-2.5">
-                <Phone className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <Phone className="h-4 w-4 text-[#b88e19] dark:text-amber-400 shrink-0 mt-0.5" />
                 <a
-                  href={`https://wa.me/${cleanWa}`}
+                  href={`https://api.whatsapp.com/send?phone=${cleanWa}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-amber-600 dark:hover:text-amber-300 transition-colors"
+                  className="hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors"
                 >
                   WhatsApp: +{cleanWa}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[#b88e19] dark:text-amber-400 shrink-0 mt-0.5" />
                 <span>{address}</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-zinc-200 dark:border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div className="mt-10 border-t border-[#d4af37]/20 dark:border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
           <p>&copy; {new Date().getFullYear()} M4H4 Trans Car Rental. All rights reserved.</p>
           <p>Syarat wajib: KTP Asli &amp; Motor Jaminan Tahun 2019 ke Atas.</p>
         </div>

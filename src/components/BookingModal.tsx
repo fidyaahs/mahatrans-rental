@@ -256,7 +256,6 @@ export default function BookingModal({
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // Uses api.whatsapp.com/send so %0A line breaks are 100% preserved across all devices
   function buildWhatsAppUrl(booking: CreatedBooking): string {
     const cleanWa = setting.whatsappNumber.replace(/\D/g, "").replace(/^0/, "62");
     const lines = [
@@ -296,16 +295,16 @@ export default function BookingModal({
     if (fieldErrors[field]) {
       return `${base} border-rose-500 bg-rose-50 text-rose-950 placeholder:text-rose-400 focus:border-rose-600 dark:bg-rose-950/35 dark:text-rose-100 dark:placeholder:text-rose-300/60 ${extra}`;
     }
-    return `${base} border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-amber-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-amber-400 ${extra}`;
+    return `${base} border-[#d4af37]/30 bg-[#faf8f3] text-zinc-900 placeholder:text-zinc-400 focus:border-[#d4af37] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-amber-400 ${extra}`;
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative my-8 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-amber-500/30 bg-white dark:bg-[#101014] shadow-2xl overflow-hidden">
+      <div className="relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/30 bg-[#f6f4ee] dark:bg-[#101014] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-6 py-4 bg-slate-50 dark:bg-zinc-950/70">
+        <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 px-6 py-4 bg-[#ece8de] dark:bg-zinc-950/70">
           <div className="flex items-center gap-3">
-            <div className="relative h-12 w-16 overflow-hidden rounded-lg border border-slate-300 dark:border-zinc-800 bg-zinc-900">
+            <div className="relative h-12 w-16 overflow-hidden rounded-lg border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-900">
               <Image
                 src={car.imageUrl}
                 alt={car.name}
@@ -315,10 +314,10 @@ export default function BookingModal({
               />
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
+              <p className="text-xs uppercase tracking-wider text-[#9e7812] dark:text-amber-400 font-bold">
                 {createdBooking ? "Pemesanan Berhasil" : "Form Sewa Mobil"}
               </p>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                 {car.name}
               </h3>
             </div>
@@ -326,7 +325,7 @@ export default function BookingModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-200 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+            className="rounded-lg p-2 text-zinc-500 hover:bg-[#e2ddd0] dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
             aria-label="Tutup"
           >
             <X className="h-5 w-5" />
@@ -338,31 +337,31 @@ export default function BookingModal({
           {createdBooking ? (
             <div className="space-y-6">
               <div className="flex flex-col items-center text-center py-2">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 border border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-400 mb-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mb-3">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <h4 className="text-xl font-bold text-slate-900 dark:text-white">
+                <h4 className="text-xl font-bold text-zinc-900 dark:text-white">
                   Booking Anda Telah Terdaftar!
                 </h4>
-                <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400 max-w-md">
+                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 max-w-md">
                   Simpan kode booking di bawah ini untuk mengecek status pesanan,
                   lalu klik tombol WhatsApp untuk konfirmasi cepat ke admin.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/5 p-4 flex items-center justify-between gap-4">
+              <div className="rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 dark:bg-amber-500/5 p-4 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-wider font-semibold text-amber-800 dark:text-amber-300/80">
+                  <p className="text-xs uppercase tracking-wider font-semibold text-[#8a6a10] dark:text-amber-300/80">
                     Kode Booking Anda
                   </p>
-                  <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-amber-900 dark:text-amber-300">
+                  <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-[#8a6a10] dark:text-amber-300">
                     {createdBooking.bookingCode}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/10"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/45 bg-[#faf8f3] dark:bg-zinc-900 px-3.5 py-2 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/20"
                 >
                   {copied ? (
                     <>
@@ -376,46 +375,46 @@ export default function BookingModal({
                 </button>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50 p-4 space-y-2.5 text-sm">
+              <div className="rounded-xl soft-subcard p-4 space-y-2.5 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-zinc-400">Unit</span>
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="text-zinc-500 dark:text-zinc-400">Unit</span>
+                  <span className="font-bold text-zinc-900 dark:text-white">
                     {createdBooking.car.name}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-zinc-400">Jadwal Sewa</span>
-                  <span className="font-medium text-slate-800 dark:text-zinc-200">
+                  <span className="text-zinc-500 dark:text-zinc-400">Jadwal Sewa</span>
+                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
                     {formatDateId(createdBooking.startDate)} –{" "}
                     {formatDateId(createdBooking.endDate)} ({createdBooking.totalDays} hari)
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-zinc-400">Jaminan Motor</span>
-                  <span className="font-medium text-slate-800 dark:text-zinc-200">
+                  <span className="text-zinc-500 dark:text-zinc-400">Jaminan Motor</span>
+                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
                     {createdBooking.guaranteeMotorBrand} ({createdBooking.guaranteeMotorYear})
                   </span>
                 </div>
-                <div className="border-t border-slate-200 dark:border-zinc-800 pt-2.5 flex justify-between items-center">
-                  <span className="font-bold text-slate-800 dark:text-zinc-200">
+                <div className="border-t border-[#d4af37]/20 dark:border-zinc-800 pt-2.5 flex justify-between items-center">
+                  <span className="font-bold text-zinc-800 dark:text-zinc-200">
                     Total
                   </span>
-                  <span className="text-lg font-extrabold text-amber-700 dark:text-amber-300">
+                  <span className="text-lg font-extrabold gold-gradient-text">
                     {formatRupiah(createdBooking.totalPrice)}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-4 text-xs text-slate-600 dark:text-zinc-400 space-y-1">
-                <p className="font-bold text-slate-900 dark:text-zinc-200">
+              <div className="rounded-xl soft-subcard p-4 text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
+                <p className="font-bold text-zinc-900 dark:text-zinc-200">
                   Info Pembayaran / DP (Opsional via Transfer):
                 </p>
                 <p>
-                  Bank <strong className="text-slate-900 dark:text-zinc-100">{setting.bankName}</strong> • No. Rekening:{" "}
-                  <strong className="text-amber-700 dark:text-amber-300">{setting.bankAccountNumber}</strong> a.n.{" "}
-                  <strong className="text-slate-900 dark:text-zinc-100">{setting.bankAccountHolder}</strong>
+                  Bank <strong className="text-zinc-900 dark:text-zinc-100">{setting.bankName}</strong> • No. Rekening:{" "}
+                  <strong className="text-[#9e7812] dark:text-amber-300">{setting.bankAccountNumber}</strong> a.n.{" "}
+                  <strong className="text-zinc-900 dark:text-zinc-100">{setting.bankAccountHolder}</strong>
                 </p>
-                <p className="pt-1 font-medium text-amber-800 dark:text-amber-300/90">
+                <p className="pt-1 font-medium text-[#8a6a10] dark:text-amber-300/90">
                   * Harap bawa KTP Asli &amp; Motor Jaminan (tahun 2019 ke atas + STNK) saat serah terima unit.
                 </p>
               </div>
@@ -433,7 +432,7 @@ export default function BookingModal({
                 <Link
                   href={`/cek-pesanan?code=${createdBooking.bookingCode}`}
                   onClick={onClose}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-900 px-5 py-3 text-sm font-semibold text-slate-800 dark:text-zinc-200 hover:border-amber-500"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-5 py-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37]"
                 >
                   Lihat Status Pesanan
                 </Link>
@@ -442,10 +441,10 @@ export default function BookingModal({
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
               {/* Requirement Alert */}
-              <div className="rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/35 dark:bg-amber-500/10 p-3.5 flex gap-3">
-                <ShieldAlert className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div className="text-xs leading-relaxed text-amber-950 dark:text-amber-100/90">
-                  <p className="font-bold text-amber-800 dark:text-amber-300">
+              <div className="rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 dark:bg-amber-500/10 p-3.5 flex gap-3">
+                <ShieldAlert className="h-5 w-5 text-[#9e7812] dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-xs leading-relaxed text-zinc-800 dark:text-amber-100/90">
+                  <p className="font-bold text-[#8a6a10] dark:text-amber-300">
                     Persyaratan Wajib M4H4 Trans:
                   </p>
                   <p>
@@ -464,7 +463,7 @@ export default function BookingModal({
               {/* Dates with Auto Calendar Popup */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
                     Tanggal Mulai Sewa *
                   </label>
                   <DatePickerInput
@@ -489,7 +488,7 @@ export default function BookingModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
                     Tanggal Selesai Sewa *
                   </label>
                   <DatePickerInput
@@ -517,8 +516,8 @@ export default function BookingModal({
                   onClick={() => setWithDriver(false)}
                   className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-bold transition-all cursor-pointer ${
                     !withDriver
-                      ? "border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300 shadow-sm"
-                      : "border-slate-300 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 hover:border-slate-400 dark:hover:border-zinc-700"
+                      ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300 shadow-sm"
+                      : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
                   }`}
                 >
                   <CarIcon className="h-4 w-4" />
@@ -529,8 +528,8 @@ export default function BookingModal({
                   onClick={() => setWithDriver(true)}
                   className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-bold transition-all cursor-pointer ${
                     withDriver
-                      ? "border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300 shadow-sm"
-                      : "border-slate-300 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-600 dark:text-zinc-400 hover:border-slate-400 dark:hover:border-zinc-700"
+                      ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300 shadow-sm"
+                      : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
                   }`}
                 >
                   <UserCheck className="h-4 w-4" />
@@ -539,13 +538,13 @@ export default function BookingModal({
               </div>
 
               {/* Customer Identity (KTP) */}
-              <div className="space-y-3 border-t border-slate-200 dark:border-zinc-800 pt-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <div className="space-y-3 border-t border-[#d4af37]/20 dark:border-zinc-800 pt-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
                   1. Data Penyewa (Sesuai KTP)
                 </h4>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       Nama Lengkap *
                     </label>
                     <input
@@ -566,7 +565,7 @@ export default function BookingModal({
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       No. WhatsApp Aktif *
                     </label>
                     <input
@@ -589,7 +588,7 @@ export default function BookingModal({
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       NIK KTP (16 Digit) *
                     </label>
                     <input
@@ -612,7 +611,7 @@ export default function BookingModal({
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       Alamat Lengkap *
                     </label>
                     <input
@@ -636,13 +635,13 @@ export default function BookingModal({
               </div>
 
               {/* Guarantee Motor (2019+) */}
-              <div className="space-y-3 border-t border-slate-200 dark:border-zinc-800 pt-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <div className="space-y-3 border-t border-[#d4af37]/20 dark:border-zinc-800 pt-4">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
                   2. Data Motor Jaminan (Wajib Tahun 2019 ke Atas)
                 </h4>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       Merk &amp; Tipe Motor *
                     </label>
                     <input
@@ -663,7 +662,7 @@ export default function BookingModal({
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       Tahun Motor (≥ 2019) *
                     </label>
                     <input
@@ -685,7 +684,7 @@ export default function BookingModal({
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       Plat Nomor Motor *
                     </label>
                     <input
@@ -710,7 +709,7 @@ export default function BookingModal({
 
               {/* Notes */}
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                   Catatan Tambahan (Opsional)
                 </label>
                 <textarea
@@ -718,7 +717,7 @@ export default function BookingModal({
                   placeholder="Jam pengambilan, rute tujuan, atau permintaan khusus..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:border-amber-500 dark:focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 px-3.5 py-2 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-[#d4af37] dark:focus:border-amber-400 focus:outline-none"
                 />
               </div>
 
@@ -730,7 +729,7 @@ export default function BookingModal({
                   className={`flex items-start gap-3 cursor-pointer rounded-xl border p-3 transition-colors ${
                     fieldErrors.agreeTerms
                       ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30"
-                      : "border-slate-200 dark:border-zinc-800/80 bg-slate-50 dark:bg-zinc-950/60"
+                      : "soft-subcard"
                   }`}
                 >
                   <input
@@ -740,12 +739,12 @@ export default function BookingModal({
                       setAgreeTerms(e.target.checked);
                       clearError("agreeTerms");
                     }}
-                    className="mt-0.5 h-4 w-4 accent-amber-600 rounded"
+                    className="mt-0.5 h-4 w-4 accent-[#d4af37] rounded"
                   />
-                  <span className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">
+                  <span className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     Saya menyatakan data di atas benar dan bersedia menyerahkan{" "}
-                    <strong className="text-amber-800 dark:text-amber-300">KTP Asli</strong> serta{" "}
-                    <strong className="text-amber-800 dark:text-amber-300">
+                    <strong className="text-[#8a6a10] dark:text-amber-300">KTP Asli</strong> serta{" "}
+                    <strong className="text-[#8a6a10] dark:text-amber-300">
                       Motor Jaminan tahun 2019 ke atas
                     </strong>{" "}
                     sebagai syarat sewa di M4H4 Trans.
@@ -759,12 +758,12 @@ export default function BookingModal({
               </div>
 
               {/* Price Summary & Submit */}
-              <div className="rounded-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50/60 dark:bg-zinc-950 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 dark:bg-zinc-950 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                  <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                     Total ({totalDays} hari × {formatRupiah(dailyRate)})
                   </p>
-                  <p className="text-2xl font-extrabold text-amber-800 dark:text-amber-300">
+                  <p className="text-2xl font-extrabold gold-gradient-text">
                     {formatRupiah(totalPrice)}
                   </p>
                 </div>

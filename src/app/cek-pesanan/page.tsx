@@ -130,19 +130,19 @@ function CekPesananContent() {
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-amber-300 mb-6"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-[#9e7812] dark:hover:text-amber-300 mb-6"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke Beranda
         </Link>
 
         <div className="luxury-card rounded-2xl p-6 sm:p-8">
-          <h1 className="font-[var(--font-outfit)] text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="font-[var(--font-outfit)] text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
             Cek Status Pesanan
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-zinc-400">
+          <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
             Masukkan Kode Booking yang Anda terima saat pemesanan (contoh:{" "}
-            <span className="font-mono font-bold text-amber-700 dark:text-amber-300">
+            <span className="font-mono font-bold text-[#9e7812] dark:text-amber-300">
               M4H4-261128-AB12
             </span>
             ).
@@ -150,14 +150,14 @@ function CekPesananContent() {
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-zinc-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 dark:text-zinc-500" />
               <input
                 type="text"
                 required
                 placeholder="Masukkan Kode Booking..."
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 pl-10 pr-4 py-3 font-mono text-sm uppercase text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-600 focus:border-amber-500 dark:focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-4 py-3 font-mono text-sm uppercase text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-[#d4af37] dark:focus:border-amber-400 focus:outline-none"
               />
             </div>
             <button
@@ -184,11 +184,11 @@ function CekPesananContent() {
           )}
 
           {booking && statusMeta && (
-            <div className="mt-8 space-y-6 border-t border-slate-200 dark:border-zinc-800 pt-6">
+            <div className="mt-8 space-y-6 border-t border-[#d4af37]/20 dark:border-zinc-800 pt-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">Kode Booking</p>
-                  <p className="font-mono text-xl font-extrabold text-amber-700 dark:text-amber-300">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">Kode Booking</p>
+                  <p className="font-mono text-xl font-extrabold text-[#9e7812] dark:text-amber-300">
                     {booking.bookingCode}
                   </p>
                 </div>
@@ -199,11 +199,11 @@ function CekPesananContent() {
                 </span>
               </div>
 
-              <p className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/70 p-4 text-sm text-slate-700 dark:text-zinc-300">
+              <p className="rounded-xl soft-subcard p-4 text-sm text-zinc-700 dark:text-zinc-300">
                 {statusMeta.description}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/40 p-4">
+              <div className="flex flex-col sm:flex-row gap-4 rounded-xl soft-subcard p-4">
                 <div className="relative h-28 w-full sm:w-44 overflow-hidden rounded-lg shrink-0 bg-zinc-900">
                   <Image
                     src={booking.car.imageUrl}
@@ -214,58 +214,58 @@ function CekPesananContent() {
                   />
                 </div>
                 <div className="flex-1 space-y-1.5 text-sm">
-                  <p className="text-xs text-amber-700 dark:text-amber-300 font-bold">
+                  <p className="text-xs text-[#9e7812] dark:text-amber-300 font-bold">
                     {booking.car.category}
                   </p>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                     {booking.car.name}
                   </h3>
-                  <p className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-zinc-300">
-                    <Calendar className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <p className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+                    <Calendar className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                     {formatDateId(booking.startDate)} – {formatDateId(booking.endDate)} (
                     {booking.totalDays} hari)
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Layanan: {booking.withDriver ? "Dengan Sopir" : "Lepas Kunci"}
                   </p>
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 text-sm">
-                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 p-4 space-y-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                <div className="rounded-xl soft-subcard p-4 space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
                     Data Penyewa
                   </p>
-                  <p className="text-slate-900 dark:text-white font-semibold">
+                  <p className="text-zinc-900 dark:text-white font-semibold">
                     {booking.customerName}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     WhatsApp: {booking.customerPhone}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-zinc-400 font-mono">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 font-mono">
                     NIK KTP: {booking.customerKtpNumber}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 p-4 space-y-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                <div className="rounded-xl soft-subcard p-4 space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300 flex items-center gap-1.5">
                     <Bike className="h-3.5 w-3.5" />
                     Motor Jaminan (2019+)
                   </p>
-                  <p className="text-slate-900 dark:text-white font-semibold">
+                  <p className="text-zinc-900 dark:text-white font-semibold">
                     {booking.guaranteeMotorBrand} ({booking.guaranteeMotorYear})
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     Plat Nomor: {booking.guaranteeMotorPlate}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/35 dark:bg-amber-500/5 p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 dark:bg-amber-500/5 p-4">
                 <div>
-                  <p className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                  <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                     Total
                   </p>
-                  <p className="text-2xl font-extrabold text-amber-800 dark:text-amber-300">
+                  <p className="text-2xl font-extrabold gold-gradient-text">
                     {formatRupiah(booking.totalPrice)}
                   </p>
                 </div>
@@ -289,11 +289,11 @@ function CekPesananContent() {
 
 export default function CekPesananPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#09090b] transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#f3f1ec] dark:bg-[#09090b] transition-colors">
       <Navbar />
       <Suspense
         fallback={
-          <main className="flex-1 flex items-center justify-center py-24 text-slate-500 dark:text-zinc-400">
+          <main className="flex-1 flex items-center justify-center py-24 text-zinc-500 dark:text-zinc-400">
             Memuat...
           </main>
         }

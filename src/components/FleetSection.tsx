@@ -78,7 +78,7 @@ export default function FleetSection({
     scrollToFleetGrid();
   }
 
-  // Instant 0ms client-side availability calculation!
+  // Instant 0ms client-side availability calculation
   const baseCars = useMemo(() => {
     if (!appliedStartDate || !appliedEndDate) return cars;
 
@@ -124,16 +124,16 @@ export default function FleetSection({
     <section id="armada" className="py-16 sm:py-24 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* DATE AVAILABILITY FILTER CARD */}
-        <div className="luxury-card rounded-2xl p-5 sm:p-6 mb-12">
+        <div className="luxury-card rounded-2xl p-5 sm:p-6 mb-12 relative z-20">
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 border border-amber-300 text-amber-800 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300 shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#9e7812] dark:text-amber-300 shrink-0">
               <CalendarCheck2 className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
                 Cek Ketersediaan Unit Berdasarkan Tanggal
               </h3>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 Pilih tanggal rencana sewa Anda — halaman akan langsung menampilkan unit yang tersedia di tanggal tersebut.
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function FleetSection({
             className="grid gap-3 sm:grid-cols-12 items-end"
           >
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Tanggal Mulai
               </label>
               <DatePickerInput
@@ -166,7 +166,7 @@ export default function FleetSection({
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
                 Tanggal Selesai
               </label>
               <DatePickerInput
@@ -196,7 +196,7 @@ export default function FleetSection({
                 <button
                   type="button"
                   onClick={handleResetDateFilter}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-900 px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:border-amber-500"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-3.5 py-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
                   title="Tampilkan semua unit"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -221,7 +221,7 @@ export default function FleetSection({
         />
 
         {isDateFiltered && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-500/10 px-5 py-3.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 shadow-sm">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-5 py-3.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
             <span>
               Menampilkan <strong>{displayedCars.length} unit tersedia</strong> untuk tanggal{" "}
               <strong>{formatDateId(appliedStartDate)}</strong> s/d{" "}
@@ -230,7 +230,7 @@ export default function FleetSection({
             <button
               type="button"
               onClick={handleResetDateFilter}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#f9f7f2] dark:bg-zinc-900 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/15"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Tampilkan Semua Unit
@@ -241,16 +241,16 @@ export default function FleetSection({
         {/* Section Heading & Category Filter */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300">
-              <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#8a6a10] dark:text-amber-300">
+              <Sparkles className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
               Armada M4H4 Trans
             </span>
-            <h2 className="mt-3 font-[var(--font-outfit)] text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="mt-3 font-[var(--font-outfit)] text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white">
               {isDateFiltered
                 ? "Unit yang Tersedia di Tanggal Pilihan Anda"
                 : "Pilih Mobil & Daftar Harga"}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-zinc-400 max-w-xl">
+            <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl">
               Semua unit selalu dalam kondisi prima, bersih, wangi, dan diservis rutin.
               Harga transparan per hari tanpa biaya tersembunyi.
             </p>
@@ -265,7 +265,7 @@ export default function FleetSection({
                 className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   selectedCategory === cat
                     ? "gold-button shadow-sm"
-                    : "border border-slate-300 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 text-slate-700 dark:text-zinc-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300"
+                    : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300"
                 }`}
               >
                 {cat}
@@ -277,10 +277,10 @@ export default function FleetSection({
         {/* Cars Grid */}
         {displayedCars.length === 0 ? (
           <div className="luxury-card rounded-2xl p-12 text-center space-y-3">
-            <p className="text-base font-bold text-slate-900 dark:text-white">
+            <p className="text-base font-bold text-zinc-900 dark:text-white">
               Tidak ada unit tersedia untuk filter yang dipilih
             </p>
-            <p className="text-sm text-slate-600 dark:text-zinc-400">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
               Coba pilih rentang tanggal lain atau klik reset untuk melihat seluruh armada.
             </p>
             {isDateFiltered && (
@@ -299,7 +299,7 @@ export default function FleetSection({
             {displayedCars.map((car) => (
               <div
                 key={car.id}
-                className="luxury-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/60 hover:shadow-xl"
+                className="luxury-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-[#d4af37]/50 hover:shadow-xl"
               >
                 {/* Image */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
@@ -310,18 +310,18 @@ export default function FleetSection({
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="rounded-full bg-zinc-950/85 backdrop-blur-md border border-amber-400/40 px-3 py-1 text-[11px] font-bold text-amber-300 shadow-sm">
+                    <span className="rounded-full bg-black/75 backdrop-blur-md border border-[#d4af37]/40 px-3 py-1 text-[11px] font-bold text-[#f3d37a]">
                       {car.category}
                     </span>
                   </div>
                   <div className="absolute top-3 right-3">
                     <span
-                      className={`rounded-full px-3 py-1 text-[11px] font-bold shadow-sm border ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-md border ${
                         car.isAvailable
-                          ? "bg-emerald-600 border-emerald-500 text-white"
-                          : "bg-rose-600 border-rose-500 text-white"
+                          ? "bg-emerald-500/25 border-emerald-400/50 text-emerald-200"
+                          : "bg-rose-500/25 border-rose-400/50 text-rose-200"
                       }`}
                     >
                       {car.isAvailable ? "Tersedia" : "Sedang Disewa"}
@@ -332,10 +332,10 @@ export default function FleetSection({
                 {/* Content */}
                 <div className="flex flex-1 flex-col p-5">
                   <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                       {car.brand} • {car.year}
                     </p>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
+                    <h3 className="text-xl font-bold text-zinc-900 dark:text-white group-hover:text-[#9e7812] dark:group-hover:text-amber-300 transition-colors">
                       {car.name}
                     </h3>
                   </div>
@@ -345,37 +345,37 @@ export default function FleetSection({
                     <span className="text-2xl font-extrabold gold-gradient-text">
                       {formatRupiah(car.pricePerDay)}
                     </span>
-                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                    <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                       / hari
                     </span>
                   </div>
 
-                  {/* Specs Row */}
-                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200 dark:border-zinc-800/80 bg-slate-50 dark:bg-zinc-950/70 p-2.5 text-xs font-medium text-slate-700 dark:text-zinc-300">
+                  {/* Specs Row — soft-subcard so it blends smoothly without boxy gray borders */}
+                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl soft-subcard p-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     <div className="flex flex-col items-center gap-1 text-center">
-                      <Users className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                      <Users className="h-4 w-4 text-[#b88e19] dark:text-amber-400" />
                       <span>{car.seats} Kursi</span>
                     </div>
-                    <div className="flex flex-col items-center gap-1 text-center border-x border-slate-200 dark:border-zinc-800/80 px-1">
-                      <Settings2 className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <div className="flex flex-col items-center gap-1 text-center border-x border-[#d4af37]/15 dark:border-zinc-800/80 px-1">
+                      <Settings2 className="h-4 w-4 text-[#b88e19] dark:text-amber-400" />
                       <span className="truncate max-w-full">{car.transmission}</span>
                     </div>
                     <div className="flex flex-col items-center gap-1 text-center">
-                      <Fuel className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                      <Fuel className="h-4 w-4 text-[#b88e19] dark:text-amber-400" />
                       <span className="truncate max-w-full">{car.fuelType}</span>
                     </div>
                   </div>
 
-                  <p className="mt-3.5 text-xs leading-relaxed text-slate-600 dark:text-zinc-400 line-clamp-2">
+                  <p className="mt-3.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {car.description}
                   </p>
 
                   {/* Features */}
                   {car.features.length > 0 && (
-                    <ul className="mt-4 space-y-1.5 text-xs text-slate-700 dark:text-zinc-300">
+                    <ul className="mt-4 space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
                       {car.features.slice(0, 3).map((feat, idx) => (
                         <li key={idx} className="flex items-center gap-2">
-                          <Check className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                          <Check className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400 shrink-0" />
                           <span>{feat}</span>
                         </li>
                       ))}
@@ -390,7 +390,7 @@ export default function FleetSection({
                       className={`w-full rounded-xl py-3 text-sm font-bold transition-all ${
                         car.isAvailable
                           ? "gold-button cursor-pointer shadow-sm"
-                          : "bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+                          : "bg-zinc-300/70 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
                       }`}
                     >
                       {car.isAvailable ? "Sewa Unit Ini" : "Unit Tidak Tersedia"}

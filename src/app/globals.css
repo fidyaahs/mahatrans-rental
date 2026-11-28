@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --gold: #b45309;
-  --gold-light: #d97706;
+  --background: #f3f1ec;
+  --foreground: #18181b;
+  --gold: #d4af37;
+  --gold-light: #e7c666;
 }
 
 .dark {
@@ -29,7 +29,7 @@ body {
 
 @layer components {
   .gold-gradient-text {
-    background: linear-gradient(135deg, #92400e 0%, #b45309 50%, #78350f 100%);
+    background: linear-gradient(135deg, #c59b27 0%, #d4af37 50%, #9f7915 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -41,31 +41,45 @@ body {
   }
 
   .gold-button {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
-    color: #ffffff;
+    background: linear-gradient(135deg, #e7c666 0%, #d4af37 55%, #b5891d 100%);
+    color: #09090b;
     font-weight: 700;
     transition: all 0.2s ease;
   }
 
-  .dark .gold-button {
-    background: linear-gradient(135deg, #e7c666 0%, #d4af37 55%, #b5891d 100%);
-    color: #09090b;
-  }
-
   .gold-button:hover {
-    filter: brightness(1.06);
-    box-shadow: 0 4px 20px rgba(217, 119, 6, 0.28);
+    filter: brightness(1.07);
+    box-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
   }
 
   .luxury-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    background: linear-gradient(
+      180deg,
+      rgba(249, 247, 242, 0.86) 0%,
+      rgba(244, 241, 234, 0.94) 100%
+    );
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    box-shadow: 0 6px 24px -8px rgba(24, 24, 27, 0.04);
   }
 
   .dark .luxury-card {
-    background: linear-gradient(180deg, rgba(24, 24, 27, 0.94) 0%, rgba(14, 14, 17, 0.98) 100%);
-    border: 1px solid rgba(212, 175, 55, 0.18);
+    background: linear-gradient(
+      180deg,
+      rgba(24, 24, 27, 0.92) 0%,
+      rgba(14, 14, 17, 0.96) 100%
+    );
+    border: 1px solid rgba(212, 175, 55, 0.16);
     box-shadow: none;
+  }
+
+  .soft-subcard {
+    background-color: rgba(235, 231, 221, 0.55);
+    border: 1px solid rgba(212, 175, 55, 0.14);
+  }
+
+  .dark .soft-subcard {
+    background-color: rgba(9, 9, 11, 0.65);
+    border: 1px solid rgba(39, 39, 42, 0.8);
   }
 }
