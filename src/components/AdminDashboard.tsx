@@ -1691,21 +1691,32 @@ export default function AdminDashboard({
           setting && (
             <form
               onSubmit={handleSaveSettings}
-              className="animate-fade-up luxury-card max-w-2xl rounded-2xl p-6 space-y-5"
+              className="animate-fade-up luxury-card w-full rounded-2xl p-6 sm:p-7 space-y-6"
             >
-              <div>
-                <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
-                  Pengaturan Kontak &amp; Pembayaran M4H4 Trans
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Nomor WhatsApp dan rekening di sini otomatis ditampilkan ke
-                  customer setelah booking.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-4">
+                <div>
+                  <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
+                    Pengaturan Kontak &amp; Pembayaran M4H4 Trans
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Nomor WhatsApp dan rekening di sini otomatis ditampilkan ke
+                    customer setelah booking.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="gold-button inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
+                >
+                  <Save className="h-4 w-4" />
+                  {savingSettings ? "Menyimpan..." : "Simpan Pengaturan"}
+                </button>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
                     Nama Rental
                   </label>
                   <input
@@ -1719,7 +1730,7 @@ export default function AdminDashboard({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
                     Nomor WhatsApp Admin (format 628xxx)
                   </label>
                   <input
@@ -1732,62 +1743,8 @@ export default function AdminDashboard({
                     className={fieldInputCls}
                   />
                 </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    Nama Bank
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={setting.bankName}
-                    onChange={(e) =>
-                      setSetting({ ...setting, bankName: e.target.value })
-                    }
-                    className={fieldInputCls}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    No. Rekening
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={setting.bankAccountNumber}
-                    onChange={(e) =>
-                      setSetting({
-                        ...setting,
-                        bankAccountNumber: e.target.value,
-                      })
-                    }
-                    className={fieldInputCls}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    Atas Nama
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={setting.bankAccountHolder}
-                    onChange={(e) =>
-                      setSetting({
-                        ...setting,
-                        bankAccountHolder: e.target.value,
-                      })
-                    }
-                    className={fieldInputCls}
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
                     Biaya Tambahan Sopir / Hari (Rp)
                   </label>
                   <input
@@ -1804,30 +1761,84 @@ export default function AdminDashboard({
                     className={fieldInputCls}
                   />
                 </div>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    Alamat Garasi / Lokasi Pengambilan
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    Nama Bank
                   </label>
                   <input
                     type="text"
                     required
-                    value={setting.address}
+                    value={setting.bankName}
                     onChange={(e) =>
-                      setSetting({ ...setting, address: e.target.value })
+                      setSetting({ ...setting, bankName: e.target.value })
+                    }
+                    className={fieldInputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    No. Rekening
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={setting.bankAccountNumber}
+                    onChange={(e) =>
+                      setSetting({
+                        ...setting,
+                        bankAccountNumber: e.target.value,
+                      })
+                    }
+                    className={fieldInputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    Atas Nama Rekening
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={setting.bankAccountHolder}
+                    onChange={(e) =>
+                      setSetting({
+                        ...setting,
+                        bankAccountHolder: e.target.value,
+                      })
                     }
                     className={fieldInputCls}
                   />
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={savingSettings}
-                className="gold-button inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm cursor-pointer disabled:opacity-60"
-              >
-                <Save className="h-4 w-4" />
-                {savingSettings ? "Menyimpan..." : "Simpan Pengaturan"}
-              </button>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Alamat Garasi / Lokasi Pengambilan
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={setting.address}
+                  onChange={(e) =>
+                    setSetting({ ...setting, address: e.target.value })
+                  }
+                  className={fieldInputCls}
+                />
+              </div>
+
+              <div className="flex justify-end pt-2 border-t border-[#d4af37]/20 dark:border-zinc-800 sm:hidden">
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="gold-button w-full inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm cursor-pointer disabled:opacity-60"
+                >
+                  <Save className="h-4 w-4" />
+                  {savingSettings ? "Menyimpan..." : "Simpan Pengaturan"}
+                </button>
+              </div>
             </form>
           )
         )}
