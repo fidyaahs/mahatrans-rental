@@ -166,6 +166,8 @@ export async function POST(request: NextRequest) {
         guaranteeMotorPlate: data.guaranteeMotorPlate.toUpperCase(),
         startDate,
         endDate,
+        pickupTime: data.pickupTime || "09:00",
+        returnTime: data.returnTime || data.pickupTime || "09:00",
         totalDays,
         withDriver: data.withDriver,
         totalPrice,

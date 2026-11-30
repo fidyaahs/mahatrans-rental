@@ -62,6 +62,8 @@ model Booking {
   guaranteeMotorPlate String
   startDate           DateTime
   endDate             DateTime
+  pickupTime          String        @default("09:00")
+  returnTime          String        @default("09:00")
   totalDays           Int
   withDriver          Boolean       @default(false)
   totalPrice          Int

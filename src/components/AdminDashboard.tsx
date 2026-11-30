@@ -26,6 +26,7 @@ import {
   FileSpreadsheet,
   FileText,
   Upload,
+  Clock,
 } from "lucide-react";
 import {
   formatRupiah,
@@ -57,6 +58,8 @@ interface BookingRow {
   guaranteeMotorPlate: string;
   startDate: string;
   endDate: string;
+  pickupTime?: string;
+  returnTime?: string;
   totalDays: number;
   withDriver: boolean;
   totalPrice: number;
@@ -89,6 +92,26 @@ const MONTH_NAMES = [
 ];
 
 const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+const TIME_SLOTS = [
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+  "22:00",
+];
 
 const DEFAULT_CAR_FORM = {
   id: "",
@@ -261,6 +284,25 @@ export default function AdminDashboard({
       setStatusPopup(null);
       showToast("Gagal memperbarui status, silakan coba lagi");
     }
+  }
+
+  async function handleTimeChange(
+    booking: BookingRow,
+    field: "pickupTime" | "returnTime",
+    value: string
+  ) {
+    setBookings((prev) =>
+      prev.map((b) => (b.id === booking.id ? { ...b, [field]: value } : b))
+    );
+    showToast(
+      `Jam ${field === "pickupTime" ? "pengambilan" : "pengembalian"} diperbarui ke ${value} WIB`
+    );
+
+    await fetch(`/api/bookings/${booking.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [field]: value }),
+    });
   }
 
   async function handleDeleteBooking(bookingId: string) {
@@ -651,9 +693,12 @@ export default function AdminDashboard({
       )}
 
       <main className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 sm:space-y-8">
-        {/* Stats Cards — 2x2 grid on mobile, 4 columns on desktop */}
+        {/* Stats Cards — 2x2 grid on mobile, 4 columns on desktop with smooth staggered entrance */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+          <div
+            style={{ animationDelay: "0ms" }}
+            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
+          >
             <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Total Pesanan
             </p>
@@ -661,7 +706,10 @@ export default function AdminDashboard({
               {bookings.length}
             </p>
           </div>
-          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+          <div
+            style={{ animationDelay: "60ms" }}
+            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
+          >
             <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Menunggu Konfirmasi
             </p>
@@ -669,7 +717,10 @@ export default function AdminDashboard({
               {pendingCount}
             </p>
           </div>
-          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+          <div
+            style={{ animationDelay: "120ms" }}
+            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
+          >
             <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Sedang Disewa
             </p>
@@ -677,7 +728,10 @@ export default function AdminDashboard({
               {ongoingCount}
             </p>
           </div>
-          <div className="luxury-card rounded-2xl p-4 sm:p-5">
+          <div
+            style={{ animationDelay: "180ms" }}
+            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
+          >
             <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Total Pendapatan
             </p>
@@ -745,7 +799,7 @@ export default function AdminDashboard({
             Memuat data dari database...
           </div>
         ) : activeTab === "bookings" ? (
-          <div className="space-y-5">
+          <div className="animate-fade-up space-y-5">
             {/* MONTHLY RECAP EXPORT BAR (EXCEL & PDF) */}
             <div className="luxury-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
@@ -862,16 +916,19 @@ export default function AdminDashboard({
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredBookings.map((b) => {
+                {filteredBookings.map((b, idx) => {
                   const meta =
                     BOOKING_STATUS_META[b.status] || BOOKING_STATUS_META.PENDING;
                   const cleanPhone = b.customerPhone
                     .replace(/\D/g, "")
                     .replace(/^0/, "62");
+                  const pickT = b.pickupTime || "09:00";
+                  const retT = b.returnTime || "09:00";
                   return (
                     <div
                       key={b.id}
-                      className="luxury-card rounded-2xl p-5 flex flex-col lg:flex-row gap-5 justify-between"
+                      style={{ animationDelay: `${Math.min(idx * 55, 280)}ms` }}
+                      className="animate-fade-up luxury-card rounded-2xl p-5 flex flex-col lg:flex-row gap-5 justify-between transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
                     >
                       <div className="space-y-2.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -909,13 +966,17 @@ export default function AdminDashboard({
 
                           <div className="space-y-1">
                             <p className="text-zinc-500 uppercase font-semibold">
-                              Armada &amp; Jadwal
+                              Armada &amp; Jadwal (24 Jam)
                             </p>
                             <p className="text-sm font-bold text-[#9e7812] dark:text-amber-200">
                               {b.car.name}
                             </p>
                             <p className="text-zinc-700 dark:text-zinc-300">
                               {formatDateId(b.startDate)} – {formatDateId(b.endDate)}
+                            </p>
+                            <p className="inline-flex items-center gap-1.5 font-semibold text-[#9e7812] dark:text-amber-300">
+                              <Clock className="h-3.5 w-3.5 shrink-0" />
+                              Ambil {pickT} WIB • Kembali {retT} WIB
                             </p>
                             <p className="text-zinc-600 dark:text-zinc-400">
                               {b.totalDays} hari •{" "}
@@ -946,56 +1007,113 @@ export default function AdminDashboard({
                       </div>
 
                       {/* Admin Actions */}
-                      <div className="flex flex-col justify-between gap-3 lg:w-60 border-t lg:border-t-0 lg:border-l border-[#d4af37]/20 dark:border-zinc-800 pt-4 lg:pt-0 lg:pl-5">
-                        <div>
-                          <label className="block text-[11px] uppercase text-zinc-500 mb-1.5 font-semibold">
-                            Ubah Status
-                          </label>
-                          <div className="relative">
-                            <select
-                              value={b.status}
-                              onChange={(e) => handleStatusChange(b, e.target.value)}
-                              className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-10 py-2.5 text-xs font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                            >
-                              <option
-                                value="PENDING"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      <div className="flex flex-col justify-between gap-3 lg:w-64 border-t lg:border-t-0 lg:border-l border-[#d4af37]/20 dark:border-zinc-800 pt-4 lg:pt-0 lg:pl-5">
+                        <div className="space-y-2.5">
+                          <div>
+                            <label className="block text-[11px] uppercase text-zinc-500 mb-1 font-semibold">
+                              Ubah Status
+                            </label>
+                            <div className="relative">
+                              <select
+                                value={b.status}
+                                onChange={(e) => handleStatusChange(b, e.target.value)}
+                                className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-10 py-2 text-xs font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                               >
-                                Menunggu Konfirmasi
-                              </option>
-                              <option
-                                value="CONFIRMED"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                              >
-                                Dikonfirmasi
-                              </option>
-                              <option
-                                value="ONGOING"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                              >
-                                Sedang Disewa
-                              </option>
-                              <option
-                                value="COMPLETED"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                              >
-                                Selesai
-                              </option>
-                              <option
-                                value="CANCELLED"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                              >
-                                Dibatalkan
-                              </option>
-                            </select>
-                            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                                <option
+                                  value="PENDING"
+                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                >
+                                  Menunggu Konfirmasi
+                                </option>
+                                <option
+                                  value="CONFIRMED"
+                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                >
+                                  Dikonfirmasi
+                                </option>
+                                <option
+                                  value="ONGOING"
+                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                >
+                                  Sedang Disewa
+                                </option>
+                                <option
+                                  value="COMPLETED"
+                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                >
+                                  Selesai
+                                </option>
+                                <option
+                                  value="CANCELLED"
+                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                >
+                                  Dibatalkan
+                                </option>
+                              </select>
+                              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                            </div>
+                          </div>
+
+                          {/* Editable Pickup & Return Time for Admin */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-semibold">
+                                Jam Ambil
+                              </label>
+                              <div className="relative">
+                                <select
+                                  value={pickT}
+                                  onChange={(e) =>
+                                    handleTimeChange(b, "pickupTime", e.target.value)
+                                  }
+                                  className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-2.5 pr-7 py-1.5 text-[11px] font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                                >
+                                  {TIME_SLOTS.map((t) => (
+                                    <option
+                                      key={`adm-p-${t}`}
+                                      value={t}
+                                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    >
+                                      {t} WIB
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-semibold">
+                                Jam Kembali
+                              </label>
+                              <div className="relative">
+                                <select
+                                  value={retT}
+                                  onChange={(e) =>
+                                    handleTimeChange(b, "returnTime", e.target.value)
+                                  }
+                                  className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-2.5 pr-7 py-1.5 text-[11px] font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                                >
+                                  {TIME_SLOTS.map((t) => (
+                                    <option
+                                      key={`adm-r-${t}`}
+                                      value={t}
+                                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    >
+                                      {t} WIB
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                              </div>
+                            </div>
                           </div>
                         </div>
 
                         <div className="flex gap-2">
                           <a
                             href={`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(
-                              `Halo Kak ${b.customerName},\nKami dari Admin *M4H4 Trans* ingin mengonfirmasi pesanan sewa mobil Anda:\n\n• Kode Booking: *${b.bookingCode}*\n• Unit: *${b.car.name}*\n• Tanggal: ${formatDateId(b.startDate)} - ${formatDateId(b.endDate)}\n• Status: *${meta.label}*`
+                              `Halo Kak ${b.customerName},\nKami dari Admin *M4H4 Trans* ingin mengonfirmasi pesanan sewa mobil Anda:\n\n• Kode Booking: *${b.bookingCode}*\n• Unit: *${b.car.name}*\n• Tanggal: ${formatDateId(b.startDate)} - ${formatDateId(b.endDate)}\n• Jam Ambil & Kembali: ${pickT} WIB - ${retT} WIB\n• Status: *${meta.label}*`
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1022,7 +1140,7 @@ export default function AdminDashboard({
           </div>
         ) : activeTab === "calendar" ? (
           /* CALENDAR SCHEDULE VIEW FOR ADMIN */
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="animate-fade-up grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8 luxury-card rounded-2xl p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
@@ -1212,7 +1330,10 @@ export default function AdminDashboard({
             </div>
 
             {/* Selected Date Detail Side Panel */}
-            <div className="lg:col-span-4 luxury-card rounded-2xl p-5 space-y-4 h-fit">
+            <div
+              key={selectedCalDate}
+              className="animate-fade-up lg:col-span-4 luxury-card rounded-2xl p-5 space-y-4 h-fit"
+            >
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
                   Unit Disewa Pada Tanggal
@@ -1237,7 +1358,7 @@ export default function AdminDashboard({
                     return (
                       <div
                         key={b.id}
-                        className="rounded-xl soft-subcard p-3.5 space-y-2"
+                        className="rounded-xl soft-subcard p-3.5 space-y-2 transition-all duration-200 hover:border-[#d4af37]/45"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-sm text-zinc-900 dark:text-white">
@@ -1262,6 +1383,11 @@ export default function AdminDashboard({
                           <p>
                             {formatDateId(b.startDate)} – {formatDateId(b.endDate)}
                           </p>
+                          <p className="inline-flex items-center gap-1 font-semibold text-[#9e7812] dark:text-amber-300">
+                            <Clock className="h-3 w-3 shrink-0" />
+                            Ambil {b.pickupTime || "09:00"} WIB • Kembali{" "}
+                            {b.returnTime || "09:00"} WIB
+                          </p>
                           <p>
                             Jaminan: {b.guaranteeMotorBrand} ({b.guaranteeMotorYear})
                           </p>
@@ -1283,7 +1409,7 @@ export default function AdminDashboard({
             </div>
           </div>
         ) : activeTab === "cars" ? (
-          <div className="space-y-5">
+          <div className="animate-fade-up space-y-5">
             <div className="flex justify-between items-center">
               <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                 Daftar Armada Mobil
@@ -1299,18 +1425,19 @@ export default function AdminDashboard({
             </div>
 
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {cars.map((car) => (
+              {cars.map((car, idx) => (
                 <div
                   key={car.id}
-                  className="luxury-card rounded-2xl overflow-hidden flex flex-col"
+                  style={{ animationDelay: `${(idx % 3) * 75}ms` }}
+                  className="animate-fade-up luxury-card group rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-[#d4af37]/50 hover:shadow-xl"
                 >
-                  <div className="relative aspect-[16/9] bg-zinc-900">
+                  <div className="relative aspect-[16/9] bg-zinc-900 overflow-hidden">
                     <Image
                       src={car.imageUrl}
                       alt={car.name}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
@@ -1374,7 +1501,7 @@ export default function AdminDashboard({
           setting && (
             <form
               onSubmit={handleSaveSettings}
-              className="luxury-card max-w-2xl rounded-2xl p-6 space-y-5"
+              className="animate-fade-up luxury-card max-w-2xl rounded-2xl p-6 space-y-5"
             >
               <div>
                 <h2 className="text-lg font-bold text-zinc-900 dark:text-white">

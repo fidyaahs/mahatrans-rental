@@ -3,8 +3,18 @@ import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { z } from "zod";
 
-const updateStatusSchema = z.object({
-  status: z.enum(["PENDING", "CONFIRMED", "ONGOING", "COMPLETED", "CANCELLED"]),
+const updateBookingSchema = z.object({
+  status: z
+    .enum(["PENDING", "CONFIRMED", "ONGOING", "COMPLETED", "CANCELLED"])
+    .optional(),
+  pickupTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+  returnTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
 });
 
 export async function PATCH(
@@ -19,18 +29,18 @@ export async function PATCH(
 
     const { id } = await context.params;
     const body = await request.json();
-    const parsed = updateStatusSchema.safeParse(body);
+    const parsed = updateBookingSchema.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Status pesanan tidak valid" },
+        { error: "Data pembaruan pesanan tidak valid" },
         { status: 400 }
       );
     }
 
     const booking = await prisma.booking.update({
       where: { id },
-      data: { status: parsed.data.status },
+      data: parsed.data,
       include: { car: true },
     });
 
@@ -38,7 +48,7 @@ export async function PATCH(
   } catch (error) {
     console.error("PATCH /api/bookings/[id] error:", error);
     return NextResponse.json(
-      { error: "Gagal memperbarui status pesanan" },
+      { error: "Gagal memperbarui pesanan" },
       { status: 500 }
     );
   }
