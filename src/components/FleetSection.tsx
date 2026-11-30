@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Users,
   Fuel,
@@ -13,7 +14,7 @@ import {
   CalendarCheck2,
 } from "lucide-react";
 import { formatRupiah, formatDateId } from "@/lib/format";
-import BookingModal, { CarItem, SettingItem } from "./BookingModal";
+import type { CarItem, SettingItem } from "./BookingModal";
 import DatePickerInput from "./DatePickerInput";
 import ScrollReveal from "./ScrollReveal";
 
@@ -38,11 +39,9 @@ function getTodayStr(): string {
 
 export default function FleetSection({
   cars,
-  setting,
   bookedRanges = [],
 }: FleetSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState("Semua");
-  const [activeCar, setActiveCar] = useState<CarItem | null>(null);
 
   // Date Availability Filter state
   const [filterStartDate, setFilterStartDate] = useState("");
@@ -383,18 +382,31 @@ export default function FleetSection({
                   )}
 
                   <div className="mt-6 pt-2">
-                    <button
-                      type="button"
-                      disabled={!car.isAvailable}
-                      onClick={() => setActiveCar(car)}
-                      className={`w-full rounded-xl py-3 text-sm font-bold transition-all ${
-                        car.isAvailable
-                          ? "gold-button cursor-pointer shadow-sm"
-                          : "bg-zinc-300/70 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
-                      }`}
-                    >
-                      {car.isAvailable ? "Sewa Unit Ini" : "Unit Tidak Tersedia"}
-                    </button>
+                    {car.isAvailable ? (
+                      <Link
+                        href={`/sewa/${car.slug}${
+                          (appliedStartDate || filterStartDate) &&
+                          (appliedEndDate || filterEndDate)
+                            ? `?startDate=${encodeURIComponent(
+                                appliedStartDate || filterStartDate
+                              )}&endDate=${encodeURIComponent(
+                                appliedEndDate || filterEndDate
+                              )}`
+                            : ""
+                        }`}
+                        className="gold-button flex w-full items-center justify-center rounded-xl py-3 text-sm font-bold transition-all shadow-sm"
+                      >
+                        Sewa Unit Ini
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full rounded-xl py-3 text-sm font-bold bg-zinc-300/70 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                      >
+                        Unit Tidak Tersedia
+                      </button>
+                    )}
                   </div>
                 </div>
               </ScrollReveal>
@@ -402,16 +414,6 @@ export default function FleetSection({
           </div>
         )}
       </div>
-
-      {activeCar && (
-        <BookingModal
-          car={activeCar}
-          setting={setting}
-          initialStartDate={appliedStartDate || filterStartDate || undefined}
-          initialEndDate={appliedEndDate || filterEndDate || undefined}
-          onClose={() => setActiveCar(null)}
-        />
-      )}
     </section>
   );
 }
