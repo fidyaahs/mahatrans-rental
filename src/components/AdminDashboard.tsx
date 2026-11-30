@@ -1095,20 +1095,9 @@ export default function AdminDashboard({
                           >
                             {/* Col 1: Code & Customer */}
                             <td className="py-3.5 pl-5 pr-3 align-middle">
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-extrabold text-[#9e7812] dark:text-amber-300">
-                                  {b.bookingCode}
-                                </span>
-                                {typeof b.faceMatchScore === "number" && (
-                                  <span
-                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300"
-                                    title="Skor Kecocokan Wajah KTP AI"
-                                  >
-                                    <ScanFace className="h-3 w-3" />
-                                    {b.faceMatchScore}%
-                                  </span>
-                                )}
-                              </div>
+                              <span className="font-mono text-xs font-extrabold text-[#9e7812] dark:text-amber-300 whitespace-nowrap block">
+                                {b.bookingCode}
+                              </span>
                               <p className="mt-0.5 text-sm font-bold text-zinc-900 dark:text-white">
                                 {b.customerName}
                               </p>
@@ -1257,17 +1246,9 @@ export default function AdminDashboard({
                       <div key={b.id} className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-[#9e7812] dark:text-amber-300">
-                                {b.bookingCode}
-                              </span>
-                              {typeof b.faceMatchScore === "number" && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                                  <ScanFace className="h-2.5 w-2.5" />
-                                  {b.faceMatchScore}%
-                                </span>
-                              )}
-                            </div>
+                            <span className="font-mono text-xs font-bold text-[#9e7812] dark:text-amber-300 whitespace-nowrap block">
+                              {b.bookingCode}
+                            </span>
                             <p className="text-sm font-bold text-zinc-900 dark:text-white mt-0.5">
                               {b.customerName}
                             </p>
