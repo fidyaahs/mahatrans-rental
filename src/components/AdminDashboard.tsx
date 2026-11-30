@@ -31,6 +31,9 @@ import {
   RotateCcw,
   ScanFace,
   Eye,
+  Bike,
+  User,
+  MapPin,
 } from "lucide-react";
 import {
   formatRupiah,
@@ -168,17 +171,20 @@ export default function AdminDashboard({
   const [loadingData, setLoadingData] = useState(false);
   const [toast, setToast] = useState("");
 
-  // Unified Month & Year Filter (for both displayed bookings list AND Excel/PDF recap)
+  // Unified Month & Year Filter
   const today = new Date();
   const [recapMonth, setRecapMonth] = useState<string>("ALL");
   const [recapYear, setRecapYear] = useState<string>(
     String(today.getFullYear())
   );
 
-  // Pop-up modal when status is updated
+  // Modals
   const [statusPopup, setStatusPopup] = useState<StatusPopupInfo | null>(null);
-  const [previewKtpBooking, setPreviewKtpBooking] = useState<BookingRow | null>(
-    null
+  const [detailBookingId, setDetailBookingId] = useState<string | null>(null);
+
+  const detailBooking = useMemo(
+    () => bookings.find((b) => b.id === detailBookingId) || null,
+    [bookings, detailBookingId]
   );
 
   // Calendar view state
@@ -259,7 +265,6 @@ export default function AdminDashboard({
     setAdmin(null);
   }
 
-  // Optimistic UI update -> instant 0ms feedback + popup!
   async function handleStatusChange(booking: BookingRow, newStatus: string) {
     const previousStatus = booking.status;
     setBookings((prev) =>
@@ -282,9 +287,7 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) {
-        throw new Error("Failed");
-      }
+      if (!res.ok) throw new Error("Failed");
     } catch {
       setBookings((prev) =>
         prev.map((b) =>
@@ -305,7 +308,9 @@ export default function AdminDashboard({
       prev.map((b) => (b.id === booking.id ? { ...b, [field]: value } : b))
     );
     showToast(
-      `Jam ${field === "pickupTime" ? "pengambilan" : "pengembalian"} diperbarui ke ${value} WIB`
+      `Jam ${
+        field === "pickupTime" ? "pengambilan" : "pengembalian"
+      } diperbarui ke ${value} WIB`
     );
 
     await fetch(`/api/bookings/${booking.id}`, {
@@ -319,6 +324,7 @@ export default function AdminDashboard({
     if (!confirm("Hapus data pesanan ini secara permanen?")) return;
     const prevBookings = bookings;
     setBookings((prev) => prev.filter((b) => b.id !== bookingId));
+    if (detailBookingId === bookingId) setDetailBookingId(null);
     showToast("Pesanan berhasil dihapus");
     const res = await fetch(`/api/bookings/${bookingId}`, { method: "DELETE" });
     if (!res.ok) {
@@ -484,7 +490,7 @@ export default function AdminDashboard({
     }
   }
 
-  // Unified Month & Year Filtered Bookings (used by list AND Excel/PDF export)
+  // Unified Month & Year Filtered Bookings
   const recapBookings = useMemo(() => {
     return bookings.filter((b) => {
       const startDt = new Date(b.startDate);
@@ -506,7 +512,7 @@ export default function AdminDashboard({
 
   const recapPeriodLabel = useMemo(() => {
     if (recapMonth === "ALL" && recapYear === "ALL") return "Semua Periode";
-    if (recapMonth === "ALL") return `Semua Bulan ${recapYear}`;
+    if (recapMonth === "ALL") return `Tahun ${recapYear}`;
     if (recapYear === "ALL") return `Bulan ${MONTH_NAMES[Number(recapMonth)]}`;
     return `${MONTH_NAMES[Number(recapMonth)]} ${recapYear}`;
   }, [recapMonth, recapYear]);
@@ -516,6 +522,31 @@ export default function AdminDashboard({
       .filter((b) => ["CONFIRMED", "ONGOING", "COMPLETED"].includes(b.status))
       .reduce((acc, b) => acc + b.totalPrice, 0);
   }, [recapBookings]);
+
+  const searchedAndMonthBookings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return recapBookings;
+    return recapBookings.filter(
+      (b) =>
+        b.bookingCode.toLowerCase().includes(q) ||
+        b.customerName.toLowerCase().includes(q) ||
+        b.customerPhone.toLowerCase().includes(q) ||
+        b.customerKtpNumber.toLowerCase().includes(q) ||
+        b.car.name.toLowerCase().includes(q) ||
+        b.guaranteeMotorBrand.toLowerCase().includes(q) ||
+        b.guaranteeMotorPlate.toLowerCase().includes(q)
+    );
+  }, [recapBookings, searchQuery]);
+
+  const filteredBookings = useMemo(() => {
+    if (statusFilter === "ALL") return searchedAndMonthBookings;
+    return searchedAndMonthBookings.filter((b) => b.status === statusFilter);
+  }, [searchedAndMonthBookings, statusFilter]);
+
+  const hasActiveBookingFilter =
+    searchQuery.trim() !== "" ||
+    recapMonth !== "ALL" ||
+    statusFilter !== "ALL";
 
   // Calendar bookings map (excluding CANCELLED)
   const activeBookingsForCalendar = useMemo(
@@ -550,7 +581,7 @@ export default function AdminDashboard({
   if (!admin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f3f1ec] dark:bg-[#09090b] p-4 transition-colors">
-        <div className="luxury-card w-full max-w-md rounded-2xl p-8 space-y-6">
+        <div className="animate-fade-up luxury-card w-full max-w-md rounded-2xl p-8 space-y-6">
           <div className="flex flex-col items-center text-center">
             <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-zinc-900 mb-3">
               <Image
@@ -638,58 +669,78 @@ export default function AdminDashboard({
     .filter((b) => ["CONFIRMED", "ONGOING", "COMPLETED"].includes(b.status))
     .reduce((acc, b) => acc + b.totalPrice, 0);
 
-  // Search + Month/Year Filtered Bookings (before status filter, so status pills can show accurate counts)
-  const searchedAndMonthBookings = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return recapBookings;
-    return recapBookings.filter(
-      (b) =>
-        b.bookingCode.toLowerCase().includes(q) ||
-        b.customerName.toLowerCase().includes(q) ||
-        b.customerPhone.toLowerCase().includes(q) ||
-        b.customerKtpNumber.toLowerCase().includes(q) ||
-        b.car.name.toLowerCase().includes(q) ||
-        b.guaranteeMotorBrand.toLowerCase().includes(q) ||
-        b.guaranteeMotorPlate.toLowerCase().includes(q)
-    );
-  }, [recapBookings, searchQuery]);
-
-  const filteredBookings = useMemo(() => {
-    if (statusFilter === "ALL") return searchedAndMonthBookings;
-    return searchedAndMonthBookings.filter((b) => b.status === statusFilter);
-  }, [searchedAndMonthBookings, statusFilter]);
-
-  const hasActiveBookingFilter =
-    searchQuery.trim() !== "" ||
-    recapMonth !== "ALL" ||
-    statusFilter !== "ALL";
-
   return (
     <div className="min-h-screen bg-[#f3f1ec] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
-      {/* Top Bar */}
+      {/* Unified Top Bar with Integrated Navigation Tabs */}
       <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#f3f1ec]/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3.5 lg:px-8">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
-              <Image
-                src="/images/logo-m4h4.jpg"
-                alt="M4H4 Trans"
-                fill
-                sizes="40px"
-                className="object-cover"
-              />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-6 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
+                <Image
+                  src="/images/logo-m4h4.jpg"
+                  alt="M4H4 Trans"
+                  fill
+                  sizes="36px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
+                  M4H4 TRANS
+                </h1>
+                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                  Panel Admin
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
-                ADMIN M4H4 TRANS
-              </h1>
-              <p className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                Halo, {admin.name}
-              </p>
-            </div>
+
+            {/* Desktop Integrated Nav Tabs */}
+            <nav className="hidden lg:flex items-center gap-1 rounded-xl border border-[#d4af37]/20 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-900/70 p-1">
+              {[
+                {
+                  id: "bookings" as const,
+                  label: `Pesanan (${bookings.length})`,
+                  icon: ClipboardList,
+                },
+                {
+                  id: "calendar" as const,
+                  label: "Kalender Jadwal",
+                  icon: CalendarDays,
+                },
+                {
+                  id: "cars" as const,
+                  label: `Armada (${cars.length})`,
+                  icon: CarIcon,
+                },
+                {
+                  id: "settings" as const,
+                  label: "Pengaturan",
+                  icon: Settings,
+                },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                      active
+                        ? "gold-button shadow-sm"
+                        : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -725,6 +776,50 @@ export default function AdminDashboard({
             </button>
           </div>
         </div>
+
+        {/* Mobile/Tablet Nav Bar */}
+        <div className="lg:hidden border-t border-[#d4af37]/15 dark:border-zinc-800/80 px-3.5 py-2 grid grid-cols-4 gap-1.5">
+          {[
+            {
+              id: "bookings" as const,
+              label: `Pesanan`,
+              icon: ClipboardList,
+            },
+            {
+              id: "calendar" as const,
+              label: "Kalender",
+              icon: CalendarDays,
+            },
+            {
+              id: "cars" as const,
+              label: `Armada`,
+              icon: CarIcon,
+            },
+            {
+              id: "settings" as const,
+              label: "Setelan",
+              icon: Settings,
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold transition-all cursor-pointer ${
+                  active
+                    ? "gold-button shadow-sm"
+                    : "border border-[#d4af37]/20 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-900/60 text-zinc-700 dark:text-zinc-300"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       {toast && (
@@ -734,232 +829,145 @@ export default function AdminDashboard({
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6 sm:space-y-8">
-        {/* Stats Cards — 2x2 grid on mobile, 4 columns on desktop with smooth staggered entrance */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div
-            style={{ animationDelay: "0ms" }}
-            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
-          >
-            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Total Pesanan
-            </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
-              {bookings.length}
-            </p>
+      <main className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 lg:px-8 space-y-6">
+        {/* Compact KPI Strip */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Total Pesanan
+              </p>
+              <p className="mt-0.5 text-2xl font-extrabold text-zinc-900 dark:text-white">
+                {bookings.length}
+              </p>
+            </div>
+            <span className="rounded-xl bg-[#d4af37]/15 p-2.5 text-[#9e7812] dark:text-amber-300">
+              <ClipboardList className="h-5 w-5" />
+            </span>
           </div>
-          <div
-            style={{ animationDelay: "60ms" }}
-            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
-          >
-            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Menunggu Konfirmasi
-            </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-extrabold gold-gradient-text">
-              {pendingCount}
-            </p>
-          </div>
-          <div
-            style={{ animationDelay: "120ms" }}
-            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
-          >
-            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Sedang Disewa
-            </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
-              {ongoingCount}
-            </p>
-          </div>
-          <div
-            style={{ animationDelay: "180ms" }}
-            className="animate-fade-up luxury-card rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
-          >
-            <p className="text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Total Pendapatan
-            </p>
-            <p className="mt-1 text-base sm:text-2xl font-extrabold gold-gradient-text truncate">
-              {formatRupiah(totalRevenue)}
-            </p>
-          </div>
-        </div>
 
-        {/* Navigation Tabs — 2x2 grid on mobile, row on desktop */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab("bookings")}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === "bookings"
-                ? "gold-button shadow-sm"
-                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
-            }`}
-          >
-            <ClipboardList className="h-4 w-4 shrink-0" />
-            <span className="truncate">Pesanan ({bookings.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("calendar")}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === "calendar"
-                ? "gold-button shadow-sm"
-                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
-            }`}
-          >
-            <CalendarDays className="h-4 w-4 shrink-0" />
-            <span className="truncate">Kalender Jadwal</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("cars")}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === "cars"
-                ? "gold-button shadow-sm"
-                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
-            }`}
-          >
-            <CarIcon className="h-4 w-4 shrink-0" />
-            <span className="truncate">Armada ({cars.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("settings")}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-              activeTab === "settings"
-                ? "gold-button shadow-sm"
-                : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37]"
-            }`}
-          >
-            <Settings className="h-4 w-4 shrink-0" />
-            <span className="truncate">Pengaturan</span>
-          </button>
+          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Menunggu
+              </p>
+              <p className="mt-0.5 text-2xl font-extrabold gold-gradient-text">
+                {pendingCount}
+              </p>
+            </div>
+            <span className="rounded-xl bg-amber-500/15 p-2.5 text-amber-600 dark:text-amber-300">
+              <Clock className="h-5 w-5" />
+            </span>
+          </div>
+
+          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Sedang Disewa
+              </p>
+              <p className="mt-0.5 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                {ongoingCount}
+              </p>
+            </div>
+            <span className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-600 dark:text-emerald-400">
+              <CarIcon className="h-5 w-5" />
+            </span>
+          </div>
+
+          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Pendapatan ({recapPeriodLabel})
+              </p>
+              <p className="mt-0.5 text-lg sm:text-xl font-extrabold gold-gradient-text truncate">
+                {formatRupiah(recapRevenue)}
+              </p>
+            </div>
+          </div>
         </div>
 
         {loadingData ? (
           <div className="flex items-center justify-center py-20 text-zinc-500 dark:text-zinc-400 gap-2">
             <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
-            Memuat data dari database...
+            Memuat data...
           </div>
         ) : activeTab === "bookings" ? (
-          <div className="animate-fade-up space-y-5">
-            {/* UNIFIED FILTER (SEARCH + MONTH/YEAR) & MONTHLY RECAP EXPORT BAR */}
-            <div className="luxury-card rounded-2xl p-5 space-y-4">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-                    Filter Pesanan &amp; Rekap Bulanan (Excel &amp; PDF)
-                  </h2>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                    Periode <strong>{recapPeriodLabel}</strong>:{" "}
-                    <strong>{recapBookings.length} pesanan</strong> • Pendapatan:{" "}
-                    <strong className="text-[#9e7812] dark:text-amber-300">
-                      {formatRupiah(recapRevenue)}
-                    </strong>
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {/* Month Select — filters both the list below AND Excel/PDF export */}
-                  <div className="relative">
-                    <select
-                      value={recapMonth}
-                      onChange={(e) => setRecapMonth(e.target.value)}
-                      className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                    >
-                      <option
-                        value="ALL"
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                      >
-                        Semua Bulan
-                      </option>
-                      {MONTH_NAMES.map((mName, idx) => (
-                        <option
-                          key={mName}
-                          value={String(idx)}
-                          className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                        >
-                          {mName}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                  </div>
-
-                  {/* Year Select */}
-                  <div className="relative">
-                    <select
-                      value={recapYear}
-                      onChange={(e) => setRecapYear(e.target.value)}
-                      className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                    >
-                      <option
-                        value="ALL"
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                      >
-                        Semua Tahun
-                      </option>
-                      {["2025", "2026", "2027"].map((yr) => (
-                        <option
-                          key={yr}
-                          value={yr}
-                          className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                        >
-                          {yr}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                  </div>
-
-                  {/* Download Excel Button */}
+          /* CLEAN, UNIFIED BOOKINGS MANAGEMENT CARD */
+          <div className="animate-fade-up luxury-card rounded-2xl overflow-hidden">
+            {/* 1. Single-Row Smart Toolbar: Search + Month/Year Filter + Excel/PDF Export */}
+            <div className="p-4 border-b border-[#d4af37]/20 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              {/* Search Box */}
+              <div className="relative flex-1 max-w-xl">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                <input
+                  type="text"
+                  placeholder="Cari nama penyewa, kode booking, no. WA, atau mobil..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full h-9 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-9 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
+                />
+                {searchQuery && (
                   <button
                     type="button"
-                    onClick={() => {
-                      downloadMonthlyExcel(filteredBookings, recapPeriodLabel);
-                      showToast(`Rekap Excel (${recapPeriodLabel}) berhasil diunduh!`);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm cursor-pointer"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                    aria-label="Hapus pencarian"
                   >
-                    <FileSpreadsheet className="h-4 w-4 shrink-0" />
-                    <span>Download Excel (.xlsx)</span>
+                    <X className="h-3.5 w-3.5" />
                   </button>
-
-                  {/* Download PDF Button */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      downloadMonthlyPdf(filteredBookings, recapPeriodLabel);
-                      showToast(`Rekap PDF (${recapPeriodLabel}) berhasil diunduh!`);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors shadow-sm cursor-pointer"
-                  >
-                    <FileText className="h-4 w-4 shrink-0" />
-                    <span>Download PDF (.pdf)</span>
-                  </button>
-                </div>
+                )}
               </div>
 
-              {/* Search Box by Customer Name, Booking Code, WA, Car, or Plate */}
-              <div className="pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b88e19] dark:text-amber-400" />
-                  <input
-                    type="text"
-                    placeholder="Cari nama penyewa, kode booking (M4H4-...), no. WA, atau nama mobil..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
-                      aria-label="Hapus pencarian"
+              {/* Filter Month/Year + Export Buttons */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <select
+                    value={recapMonth}
+                    onChange={(e) => setRecapMonth(e.target.value)}
+                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                  >
+                    <option
+                      value="ALL"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
+                      Semua Bulan
+                    </option>
+                    {MONTH_NAMES.map((mName, idx) => (
+                      <option
+                        key={mName}
+                        value={String(idx)}
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      >
+                        {mName}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                </div>
+
+                <div className="relative">
+                  <select
+                    value={recapYear}
+                    onChange={(e) => setRecapYear(e.target.value)}
+                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                  >
+                    <option
+                      value="ALL"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Semua Tahun
+                    </option>
+                    {["2025", "2026", "2027"].map((yr) => (
+                      <option
+                        key={yr}
+                        value={yr}
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      >
+                        {yr}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                 </div>
 
                 {hasActiveBookingFilter && (
@@ -970,294 +978,384 @@ export default function AdminDashboard({
                       setRecapMonth("ALL");
                       setStatusFilter("ALL");
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-4 py-2.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer shrink-0"
+                    className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
+                    title="Reset Filter"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    Reset Filter
+                    <span>Reset</span>
                   </button>
                 )}
+
+                <div className="h-5 w-px bg-[#d4af37]/25 dark:bg-zinc-800 hidden sm:block mx-0.5" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadMonthlyExcel(filteredBookings, recapPeriodLabel);
+                    showToast(`Rekap Excel (${recapPeriodLabel}) diunduh!`);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm cursor-pointer"
+                  title="Download Rekap Excel"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                  <span>Excel</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadMonthlyPdf(filteredBookings, recapPeriodLabel);
+                    showToast(`Rekap PDF (${recapPeriodLabel}) diunduh!`);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-500 transition-colors shadow-sm cursor-pointer"
+                  title="Download Rekap PDF"
+                >
+                  <FileText className="h-3.5 w-3.5 shrink-0" />
+                  <span>PDF</span>
+                </button>
               </div>
             </div>
 
-            {/* Status Filters with Live Counts */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                {["ALL", "PENDING", "CONFIRMED", "ONGOING", "COMPLETED", "CANCELLED"].map(
-                  (st) => {
-                    const count =
-                      st === "ALL"
-                        ? searchedAndMonthBookings.length
-                        : searchedAndMonthBookings.filter((b) => b.status === st)
-                            .length;
-                    return (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setStatusFilter(st)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-                          statusFilter === st
-                            ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300"
-                            : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
-                        }`}
-                      >
-                        {st === "ALL"
-                          ? `Semua (${count})`
-                          : `${BOOKING_STATUS_META[st]?.label || st} (${count})`}
-                      </button>
-                    );
-                  }
-                )}
-              </div>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                Menampilkan <strong>{filteredBookings.length}</strong> dari{" "}
-                <strong>{bookings.length}</strong> total pesanan
-              </span>
-            </div>
-
-            {filteredBookings.length === 0 ? (
-              <div className="luxury-card rounded-2xl p-12 text-center text-zinc-500 dark:text-zinc-400">
-                Belum ada pesanan sewa pada kategori ini.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {filteredBookings.map((b, idx) => {
-                  const meta =
-                    BOOKING_STATUS_META[b.status] || BOOKING_STATUS_META.PENDING;
-                  const cleanPhone = b.customerPhone
-                    .replace(/\D/g, "")
-                    .replace(/^0/, "62");
-                  const pickT = b.pickupTime || "09:00";
-                  const retT = b.returnTime || "09:00";
+            {/* 2. Integrated Status Filter Tabs Strip */}
+            <div className="px-4 py-2.5 bg-[#ebe7dd]/45 dark:bg-zinc-950/60 border-b border-[#d4af37]/15 dark:border-zinc-800/80 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 shrink-0">
+                {[
+                  "ALL",
+                  "PENDING",
+                  "CONFIRMED",
+                  "ONGOING",
+                  "COMPLETED",
+                  "CANCELLED",
+                ].map((st) => {
+                  const count =
+                    st === "ALL"
+                      ? searchedAndMonthBookings.length
+                      : searchedAndMonthBookings.filter((b) => b.status === st)
+                          .length;
+                  const active = statusFilter === st;
                   return (
-                    <div
-                      key={b.id}
-                      style={{ animationDelay: `${Math.min(idx * 55, 280)}ms` }}
-                      className="animate-fade-up luxury-card rounded-2xl p-5 flex flex-col lg:flex-row gap-5 justify-between transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d4af37]/45"
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setStatusFilter(st)}
+                      className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                        active
+                          ? "gold-button shadow-sm"
+                          : "text-zinc-600 dark:text-zinc-400 hover:bg-[#d4af37]/15 hover:text-zinc-900 dark:hover:text-zinc-200"
+                      }`}
                     >
-                      <div className="space-y-2.5 flex-1">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono text-sm font-bold text-[#9e7812] dark:text-amber-300">
-                            {b.bookingCode}
-                          </span>
-                          <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.colorClass}`}
-                          >
-                            {meta.label}
-                          </span>
-                          <span className="text-xs text-zinc-500">
-                            {formatDateId(b.createdAt)}
-                          </span>
-                        </div>
-
-                        <div className="grid gap-3 sm:grid-cols-3 text-xs pt-1">
-                          <div className="space-y-1">
-                            <p className="text-zinc-500 uppercase font-semibold">
-                              Penyewa
-                            </p>
-                            <p className="text-sm font-bold text-zinc-900 dark:text-white">
-                              {b.customerName}
-                            </p>
-                            <p className="text-zinc-700 dark:text-zinc-300">
-                              WA: {b.customerPhone}
-                            </p>
-                            <p className="font-mono text-zinc-600 dark:text-zinc-400">
-                              NIK: {b.customerKtpNumber}
-                            </p>
-                            <p className="text-zinc-600 dark:text-zinc-400">
-                              {b.customerAddress}
-                            </p>
-                            {typeof b.faceMatchScore === "number" && (
-                              <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                                  <ScanFace className="h-3 w-3" />
-                                  Wajah KTP Cocok ({b.faceMatchScore}%)
-                                </span>
-                                {(b.ktpImageUrl || b.selfieKtpImageUrl) && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewKtpBooking(b)}
-                                    className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/45 bg-[#d4af37]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer"
-                                  >
-                                    <Eye className="h-3 w-3" />
-                                    Lihat KTP &amp; Selfie
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="space-y-1">
-                            <p className="text-zinc-500 uppercase font-semibold">
-                              Armada &amp; Jadwal (24 Jam)
-                            </p>
-                            <p className="text-sm font-bold text-[#9e7812] dark:text-amber-200">
-                              {b.car.name}
-                            </p>
-                            <p className="text-zinc-700 dark:text-zinc-300">
-                              {formatDateId(b.startDate)} – {formatDateId(b.endDate)}
-                            </p>
-                            <p className="inline-flex items-center gap-1.5 font-semibold text-[#9e7812] dark:text-amber-300">
-                              <Clock className="h-3.5 w-3.5 shrink-0" />
-                              Ambil {pickT} WIB • Kembali {retT} WIB
-                            </p>
-                            <p className="text-zinc-600 dark:text-zinc-400">
-                              {b.totalDays} hari •{" "}
-                              {b.withDriver ? "Dengan Sopir" : "Lepas Kunci"}
-                            </p>
-                            <p className="text-base font-extrabold gold-gradient-text pt-1">
-                              {formatRupiah(b.totalPrice)}
-                            </p>
-                          </div>
-
-                          <div className="space-y-1">
-                            <p className="text-zinc-500 uppercase font-semibold">
-                              Motor Jaminan (2019+)
-                            </p>
-                            <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                              {b.guaranteeMotorBrand} ({b.guaranteeMotorYear})
-                            </p>
-                            <p className="font-mono text-zinc-700 dark:text-zinc-300">
-                              Plat: {b.guaranteeMotorPlate}
-                            </p>
-                            {b.notes && (
-                              <p className="text-zinc-500 dark:text-zinc-400 italic pt-1">
-                                Catatan: {b.notes}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Admin Actions */}
-                      <div className="flex flex-col justify-between gap-3 lg:w-64 border-t lg:border-t-0 lg:border-l border-[#d4af37]/20 dark:border-zinc-800 pt-4 lg:pt-0 lg:pl-5">
-                        <div className="space-y-2.5">
-                          <div>
-                            <label className="block text-[11px] uppercase text-zinc-500 mb-1 font-semibold">
-                              Ubah Status
-                            </label>
-                            <div className="relative">
-                              <select
-                                value={b.status}
-                                onChange={(e) => handleStatusChange(b, e.target.value)}
-                                className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-10 py-2 text-xs font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                              >
-                                <option
-                                  value="PENDING"
-                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                >
-                                  Menunggu Konfirmasi
-                                </option>
-                                <option
-                                  value="CONFIRMED"
-                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                >
-                                  Dikonfirmasi
-                                </option>
-                                <option
-                                  value="ONGOING"
-                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                >
-                                  Sedang Disewa
-                                </option>
-                                <option
-                                  value="COMPLETED"
-                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                >
-                                  Selesai
-                                </option>
-                                <option
-                                  value="CANCELLED"
-                                  className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                >
-                                  Dibatalkan
-                                </option>
-                              </select>
-                              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-                            </div>
-                          </div>
-
-                          {/* Editable Pickup & Return Time for Admin */}
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-semibold">
-                                Jam Ambil
-                              </label>
-                              <div className="relative">
-                                <select
-                                  value={pickT}
-                                  onChange={(e) =>
-                                    handleTimeChange(b, "pickupTime", e.target.value)
-                                  }
-                                  className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-2.5 pr-7 py-1.5 text-[11px] font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                                >
-                                  {TIME_SLOTS.map((t) => (
-                                    <option
-                                      key={`adm-p-${t}`}
-                                      value={t}
-                                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                    >
-                                      {t} WIB
-                                    </option>
-                                  ))}
-                                </select>
-                                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                              </div>
-                            </div>
-
-                            <div>
-                              <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-semibold">
-                                Jam Kembali
-                              </label>
-                              <div className="relative">
-                                <select
-                                  value={retT}
-                                  onChange={(e) =>
-                                    handleTimeChange(b, "returnTime", e.target.value)
-                                  }
-                                  className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-2.5 pr-7 py-1.5 text-[11px] font-semibold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                                >
-                                  {TIME_SLOTS.map((t) => (
-                                    <option
-                                      key={`adm-r-${t}`}
-                                      value={t}
-                                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                                    >
-                                      {t} WIB
-                                    </option>
-                                  ))}
-                                </select>
-                                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2">
-                          <a
-                            href={`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(
-                              `Halo Kak ${b.customerName},\nKami dari Admin *M4H4 Trans* ingin mengonfirmasi pesanan sewa mobil Anda:\n\n• Kode Booking: *${b.bookingCode}*\n• Unit: *${b.car.name}*\n• Tanggal: ${formatDateId(b.startDate)} - ${formatDateId(b.endDate)}\n• Jam Ambil & Kembali: ${pickT} WIB - ${retT} WIB\n• Status: *${meta.label}*`
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/25"
-                          >
-                            <MessageCircle className="h-3.5 w-3.5" />
-                            Chat WA
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteBooking(b.id)}
-                            className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-2 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
-                            title="Hapus Pesanan"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                      {st === "ALL"
+                        ? `Semua (${count})`
+                        : `${BOOKING_STATUS_META[st]?.label || st} (${count})`}
+                    </button>
                   );
                 })}
               </div>
+
+              <span className="hidden md:inline text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                Menampilkan <strong>{filteredBookings.length}</strong> pesanan
+              </span>
+            </div>
+
+            {/* 3. Clean Scannable Table (Desktop) & Compact Cards (Mobile) */}
+            {filteredBookings.length === 0 ? (
+              <div className="p-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                Tidak ada pesanan sewa yang cocok dengan filter ini.
+              </div>
+            ) : (
+              <>
+                {/* DESKTOP TABLE */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#d4af37]/15 dark:border-zinc-800/80 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        <th className="py-3.5 pl-5 pr-3">Kode &amp; Penyewa</th>
+                        <th className="py-3.5 px-3">Armada &amp; Jaminan</th>
+                        <th className="py-3.5 px-3">Jadwal Sewa (24 Jam)</th>
+                        <th className="py-3.5 px-3">Total</th>
+                        <th className="py-3.5 px-3">Status</th>
+                        <th className="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#d4af37]/15 dark:divide-zinc-800/70 text-xs">
+                      {filteredBookings.map((b) => {
+                        const cleanPhone = b.customerPhone
+                          .replace(/\D/g, "")
+                          .replace(/^0/, "62");
+                        const pickT = b.pickupTime || "09:00";
+                        const retT = b.returnTime || "09:00";
+                        const meta =
+                          BOOKING_STATUS_META[b.status] ||
+                          BOOKING_STATUS_META.PENDING;
+
+                        return (
+                          <tr
+                            key={b.id}
+                            className="hover:bg-[#ebe7dd]/35 dark:hover:bg-zinc-900/40 transition-colors"
+                          >
+                            {/* Col 1: Code & Customer */}
+                            <td className="py-3.5 pl-5 pr-3 align-middle">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-xs font-extrabold text-[#9e7812] dark:text-amber-300">
+                                  {b.bookingCode}
+                                </span>
+                                {typeof b.faceMatchScore === "number" && (
+                                  <span
+                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300"
+                                    title="Skor Kecocokan Wajah KTP AI"
+                                  >
+                                    <ScanFace className="h-3 w-3" />
+                                    {b.faceMatchScore}%
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-0.5 text-sm font-bold text-zinc-900 dark:text-white">
+                                {b.customerName}
+                              </p>
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                {b.customerPhone}
+                              </p>
+                            </td>
+
+                            {/* Col 2: Car & Motor Guarantee */}
+                            <td className="py-3.5 px-3 align-middle">
+                              <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                {b.car.name}
+                              </p>
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                {b.withDriver ? "Dengan Sopir" : "Lepas Kunci"} •{" "}
+                                Jaminan: {b.guaranteeMotorBrand} (
+                                {b.guaranteeMotorYear})
+                              </p>
+                            </td>
+
+                            {/* Col 3: Schedule & 24h Time */}
+                            <td className="py-3.5 px-3 align-middle">
+                              <p className="font-semibold text-zinc-800 dark:text-zinc-200">
+                                {formatDateId(b.startDate)} –{" "}
+                                {formatDateId(b.endDate)}
+                              </p>
+                              <p className="mt-0.5 text-[11px] font-medium text-[#9e7812] dark:text-amber-300">
+                                {b.totalDays} hari • Ambil {pickT} – Kembali{" "}
+                                {retT} WIB
+                              </p>
+                            </td>
+
+                            {/* Col 4: Price */}
+                            <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                              <span className="text-sm font-extrabold gold-gradient-text">
+                                {formatRupiah(b.totalPrice)}
+                              </span>
+                            </td>
+
+                            {/* Col 5: Status Dropdown */}
+                            <td className="py-3.5 px-3 align-middle">
+                              <div className="relative w-44">
+                                <select
+                                  value={b.status}
+                                  onChange={(e) =>
+                                    handleStatusChange(b, e.target.value)
+                                  }
+                                  className={`w-full appearance-none rounded-xl border pl-3 pr-8 py-1.5 text-xs font-bold focus:outline-none cursor-pointer ${meta.colorClass}`}
+                                >
+                                  <option
+                                    value="PENDING"
+                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                  >
+                                    Menunggu Konfirmasi
+                                  </option>
+                                  <option
+                                    value="CONFIRMED"
+                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                  >
+                                    Dikonfirmasi
+                                  </option>
+                                  <option
+                                    value="ONGOING"
+                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                  >
+                                    Sedang Disewa
+                                  </option>
+                                  <option
+                                    value="COMPLETED"
+                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                  >
+                                    Selesai
+                                  </option>
+                                  <option
+                                    value="CANCELLED"
+                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                  >
+                                    Dibatalkan
+                                  </option>
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-75" />
+                              </div>
+                            </td>
+
+                            {/* Col 6: Compact Action Buttons */}
+                            <td className="py-3.5 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailBookingId(b.id)}
+                                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/15 px-2.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer"
+                                  title="Lihat Detail, Edit Jam, & Foto KTP/Selfie"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  <span>Detail &amp; KTP</span>
+                                </button>
+
+                                <a
+                                  href={`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(
+                                    `Halo Kak ${b.customerName},\nKami dari Admin *M4H4 Trans* ingin mengonfirmasi pesanan sewa mobil Anda:\n\n• Kode Booking: *${b.bookingCode}*\n• Unit: *${b.car.name}*\n• Tanggal: ${formatDateId(
+                                      b.startDate
+                                    )} - ${formatDateId(
+                                      b.endDate
+                                    )}\n• Jam Ambil & Kembali: ${pickT} WIB - ${retT} WIB\n• Status: *${
+                                      meta.label
+                                    }*`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
+                                  title="Chat WhatsApp Penyewa"
+                                >
+                                  <MessageCircle className="h-3.5 w-3.5" />
+                                </a>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteBooking(b.id)}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-400/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+                                  title="Hapus Pesanan"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* MOBILE COMPACT LIST */}
+                <div className="md:hidden divide-y divide-[#d4af37]/15 dark:divide-zinc-800/80">
+                  {filteredBookings.map((b) => {
+                    const meta =
+                      BOOKING_STATUS_META[b.status] ||
+                      BOOKING_STATUS_META.PENDING;
+                    const cleanPhone = b.customerPhone
+                      .replace(/\D/g, "")
+                      .replace(/^0/, "62");
+                    const pickT = b.pickupTime || "09:00";
+                    const retT = b.returnTime || "09:00";
+
+                    return (
+                      <div key={b.id} className="p-4 space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-bold text-[#9e7812] dark:text-amber-300">
+                                {b.bookingCode}
+                              </span>
+                              {typeof b.faceMatchScore === "number" && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                                  <ScanFace className="h-2.5 w-2.5" />
+                                  {b.faceMatchScore}%
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm font-bold text-zinc-900 dark:text-white mt-0.5">
+                              {b.customerName}
+                            </p>
+                            <p className="text-xs font-semibold text-[#9e7812] dark:text-amber-200">
+                              {b.car.name}
+                            </p>
+                          </div>
+                          <span className="text-sm font-extrabold gold-gradient-text">
+                            {formatRupiah(b.totalPrice)}
+                          </span>
+                        </div>
+
+                        <div className="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-0.5">
+                          <p>
+                            {formatDateId(b.startDate)} –{" "}
+                            {formatDateId(b.endDate)} ({b.totalDays} hr)
+                          </p>
+                          <p>
+                            Ambil {pickT} WIB • Kembali {retT} WIB
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <div className="relative flex-1">
+                            <select
+                              value={b.status}
+                              onChange={(e) =>
+                                handleStatusChange(b, e.target.value)
+                              }
+                              className={`w-full appearance-none rounded-xl border pl-3 pr-8 py-2 text-xs font-bold focus:outline-none ${meta.colorClass}`}
+                            >
+                              <option
+                                value="PENDING"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
+                                Menunggu Konfirmasi
+                              </option>
+                              <option
+                                value="CONFIRMED"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
+                                Dikonfirmasi
+                              </option>
+                              <option
+                                value="ONGOING"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
+                                Sedang Disewa
+                              </option>
+                              <option
+                                value="COMPLETED"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
+                                Selesai
+                              </option>
+                              <option
+                                value="CANCELLED"
+                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              >
+                                Dibatalkan
+                              </option>
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-75" />
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setDetailBookingId(b.id)}
+                            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 text-xs font-bold text-[#8a6a10] dark:text-amber-300"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Detail</span>
+                          </button>
+
+                          <a
+                            href={`https://api.whatsapp.com/send?phone=${cleanPhone}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         ) : activeTab === "calendar" ? (
@@ -1319,7 +1417,6 @@ export default function AdminDashboard({
                 </div>
               </div>
 
-              {/* Day Names */}
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-2 text-center">
                 {DAY_NAMES.map((dn) => (
                   <div
@@ -1331,7 +1428,6 @@ export default function AdminDashboard({
                 ))}
               </div>
 
-              {/* Calendar Grid — Square on Mobile, Full Detail Card on Desktop */}
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {calendarCells.map((day, idx) => {
                   if (!day) {
@@ -1378,7 +1474,6 @@ export default function AdminDashboard({
                         )}
                       </div>
 
-                      {/* Mobile compact indicator dots + count (no overflowing text!) */}
                       {dayBookings.length > 0 && (
                         <div className="flex sm:hidden items-center justify-center gap-0.5 pb-0.5">
                           {dayBookings.slice(0, 3).map((bk) => {
@@ -1400,7 +1495,6 @@ export default function AdminDashboard({
                         </div>
                       )}
 
-                      {/* Desktop car chips */}
                       <div className="hidden sm:block space-y-0.5 overflow-hidden w-full">
                         {dayBookings.slice(0, 2).map((bk) => {
                           const chipColor =
@@ -1434,7 +1528,6 @@ export default function AdminDashboard({
                 })}
               </div>
 
-              {/* Legend */}
               <div className="mt-4 pt-4 border-t border-[#d4af37]/20 dark:border-zinc-800 flex flex-wrap gap-3 text-[11px] text-zinc-600 dark:text-zinc-400">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#d4af37]" /> Menunggu
@@ -1473,10 +1566,8 @@ export default function AdminDashboard({
                 <div className="space-y-3">
                   {selectedDateBookings.map((b) => {
                     const meta =
-                      BOOKING_STATUS_META[b.status] || BOOKING_STATUS_META.PENDING;
-                    const cleanPhone = b.customerPhone
-                      .replace(/\D/g, "")
-                      .replace(/^0/, "62");
+                      BOOKING_STATUS_META[b.status] ||
+                      BOOKING_STATUS_META.PENDING;
                     return (
                       <div
                         key={b.id}
@@ -1510,19 +1601,15 @@ export default function AdminDashboard({
                             Ambil {b.pickupTime || "09:00"} WIB • Kembali{" "}
                             {b.returnTime || "09:00"} WIB
                           </p>
-                          <p>
-                            Jaminan: {b.guaranteeMotorBrand} ({b.guaranteeMotorYear})
-                          </p>
                         </div>
-                        <a
-                          href={`https://api.whatsapp.com/send?phone=${cleanPhone}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline pt-1"
+                        <button
+                          type="button"
+                          onClick={() => setDetailBookingId(b.id)}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:underline pt-1 cursor-pointer"
                         >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                          Hubungi via WhatsApp
-                        </a>
+                          <Eye className="h-3.5 w-3.5" />
+                          Lihat Detail &amp; Foto KTP
+                        </button>
                       </div>
                     );
                   })}
@@ -1690,7 +1777,10 @@ export default function AdminDashboard({
                     required
                     value={setting.bankAccountNumber}
                     onChange={(e) =>
-                      setSetting({ ...setting, bankAccountNumber: e.target.value })
+                      setSetting({
+                        ...setting,
+                        bankAccountNumber: e.target.value,
+                      })
                     }
                     className={fieldInputCls}
                   />
@@ -1704,7 +1794,10 @@ export default function AdminDashboard({
                     required
                     value={setting.bankAccountHolder}
                     onChange={(e) =>
-                      setSetting({ ...setting, bankAccountHolder: e.target.value })
+                      setSetting({
+                        ...setting,
+                        bankAccountHolder: e.target.value,
+                      })
                     }
                     className={fieldInputCls}
                   />
@@ -1759,6 +1852,246 @@ export default function AdminDashboard({
         )}
       </main>
 
+      {/* BOOKING FULL DETAIL, TIME EDIT, & KTP/SELFIE MODAL */}
+      {detailBooking && (
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3.5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm font-extrabold text-[#9e7812] dark:text-amber-300">
+                    {detailBooking.bookingCode}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                      BOOKING_STATUS_META[detailBooking.status]?.colorClass || ""
+                    }`}
+                  >
+                    {BOOKING_STATUS_META[detailBooking.status]?.label ||
+                      detailBooking.status}
+                  </span>
+                </div>
+                <h3 className="text-lg font-extrabold text-zinc-900 dark:text-white mt-1">
+                  {detailBooking.customerName} — {detailBooking.car.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailBookingId(null)}
+                className="rounded-lg p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Customer, Schedule, & Motor Details Grid */}
+            <div className="grid gap-3.5 sm:grid-cols-2 text-xs">
+              <div className="rounded-xl soft-subcard p-3.5 space-y-1.5">
+                <p className="font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300 flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5" />
+                  Identitas Penyewa
+                </p>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">
+                  {detailBooking.customerName}
+                </p>
+                <p className="text-zinc-700 dark:text-zinc-300">
+                  WhatsApp: {detailBooking.customerPhone}
+                </p>
+                <p className="font-mono text-zinc-700 dark:text-zinc-300">
+                  NIK KTP: {detailBooking.customerKtpNumber}
+                </p>
+                <p className="text-zinc-600 dark:text-zinc-400 flex items-start gap-1">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#b88e19]" />
+                  <span>{detailBooking.customerAddress}</span>
+                </p>
+              </div>
+
+              <div className="rounded-xl soft-subcard p-3.5 space-y-1.5">
+                <p className="font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300 flex items-center gap-1.5">
+                  <Bike className="h-3.5 w-3.5" />
+                  Jaminan &amp; Rincian Sewa
+                </p>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">
+                  Motor: {detailBooking.guaranteeMotorBrand} (
+                  {detailBooking.guaranteeMotorYear})
+                </p>
+                <p className="font-mono text-zinc-700 dark:text-zinc-300">
+                  Plat Motor: {detailBooking.guaranteeMotorPlate}
+                </p>
+                <p className="text-zinc-700 dark:text-zinc-300">
+                  Tanggal: {formatDateId(detailBooking.startDate)} –{" "}
+                  {formatDateId(detailBooking.endDate)} ({detailBooking.totalDays}{" "}
+                  hari)
+                </p>
+                <p className="text-sm font-extrabold gold-gradient-text pt-0.5">
+                  Total: {formatRupiah(detailBooking.totalPrice)}
+                </p>
+                {detailBooking.notes && (
+                  <p className="text-zinc-500 dark:text-zinc-400 italic">
+                    Catatan: {detailBooking.notes}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Editable Status & Pickup/Return Time Controls inside Modal */}
+            <div className="rounded-xl soft-subcard p-3.5 grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-bold">
+                  Status Pesanan
+                </label>
+                <div className="relative">
+                  <select
+                    value={detailBooking.status}
+                    onChange={(e) =>
+                      handleStatusChange(detailBooking, e.target.value)
+                    }
+                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                  >
+                    <option value="PENDING">Menunggu Konfirmasi</option>
+                    <option value="CONFIRMED">Dikonfirmasi</option>
+                    <option value="ONGOING">Sedang Disewa</option>
+                    <option value="COMPLETED">Selesai</option>
+                    <option value="CANCELLED">Dibatalkan</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-bold">
+                  Jam Pengambilan
+                </label>
+                <div className="relative">
+                  <select
+                    value={detailBooking.pickupTime || "09:00"}
+                    onChange={(e) =>
+                      handleTimeChange(
+                        detailBooking,
+                        "pickupTime",
+                        e.target.value
+                      )
+                    }
+                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                  >
+                    {TIME_SLOTS.map((t) => (
+                      <option key={`mod-p-${t}`} value={t}>
+                        {t} WIB
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-zinc-500 mb-1 font-bold">
+                  Jam Pengembalian
+                </label>
+                <div className="relative">
+                  <select
+                    value={detailBooking.returnTime || "09:00"}
+                    onChange={(e) =>
+                      handleTimeChange(
+                        detailBooking,
+                        "returnTime",
+                        e.target.value
+                      )
+                    }
+                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                  >
+                    {TIME_SLOTS.map((t) => (
+                      <option key={`mod-r-${t}`} value={t}>
+                        {t} WIB
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                </div>
+              </div>
+            </div>
+
+            {/* e-KYC KTP & Selfie Photos Section */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
+                  Dokumen Verifikasi KTP &amp; Selfie
+                </p>
+                {typeof detailBooking.faceMatchScore === "number" && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                    <ScanFace className="h-3.5 w-3.5" />
+                    Kecocokan Wajah AI: {detailBooking.faceMatchScore}% (Sesuai KTP)
+                  </span>
+                )}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                    1. Foto / Dokumen KTP
+                  </p>
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
+                    {detailBooking.ktpImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={detailBooking.ktpImageUrl}
+                        alt="Foto KTP Penyewa"
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+                        Belum ada foto KTP
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                    2. Foto Selfie Memegang KTP
+                  </p>
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
+                    {detailBooking.selfieKtpImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={detailBooking.selfieKtpImageUrl}
+                        alt="Foto Selfie Penyewa"
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+                        Belum ada foto selfie
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800">
+              <a
+                href={`https://api.whatsapp.com/send?phone=${detailBooking.customerPhone
+                  .replace(/\D/g, "")
+                  .replace(/^0/, "62")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-500"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Hubungi Penyewa via WA
+              </a>
+              <button
+                type="button"
+                onClick={() => setDetailBookingId(null)}
+                className="gold-button inline-flex h-10 items-center justify-center rounded-xl px-6 text-xs font-bold cursor-pointer"
+              >
+                Tutup Detail
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* POP-UP MODAL WHEN STATUS IS UPDATED */}
       {statusPopup && (
         <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -1800,96 +2133,6 @@ export default function AdminDashboard({
         </div>
       )}
 
-      {/* PREVIEW KTP & SELFIE VERIFICATION MODAL FOR ADMIN */}
-      {previewKtpBooking && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
-                  Bukti Verifikasi e-KYC Penyewa
-                </p>
-                <h3 className="text-lg font-extrabold text-zinc-900 dark:text-white">
-                  {previewKtpBooking.customerName} ({previewKtpBooking.bookingCode})
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewKtpBooking(null)}
-                className="rounded-lg p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs">
-              <span className="text-zinc-800 dark:text-zinc-200">
-                NIK KTP:{" "}
-                <strong className="font-mono">{previewKtpBooking.customerKtpNumber}</strong>
-              </span>
-              {typeof previewKtpBooking.faceMatchScore === "number" && (
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-800 dark:text-emerald-300">
-                  <ScanFace className="h-4 w-4" />
-                  Skor Kecocokan Wajah AI: {previewKtpBooking.faceMatchScore}% (Sesuai KTP)
-                </span>
-              )}
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  1. Foto / Dokumen KTP
-                </p>
-                <div className="relative h-56 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
-                  {previewKtpBooking.ktpImageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={previewKtpBooking.ktpImageUrl}
-                      alt="Foto KTP Penyewa"
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-zinc-500">
-                      Tidak ada foto KTP
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  2. Foto Selfie Memegang KTP
-                </p>
-                <div className="relative h-56 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
-                  {previewKtpBooking.selfieKtpImageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={previewKtpBooking.selfieKtpImageUrl}
-                      alt="Foto Selfie Penyewa"
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-zinc-500">
-                      Tidak ada foto selfie
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-[#d4af37]/20 dark:border-zinc-800">
-              <button
-                type="button"
-                onClick={() => setPreviewKtpBooking(null)}
-                className="gold-button rounded-xl px-6 py-2.5 text-xs font-bold cursor-pointer"
-              >
-                Tutup Preview
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ADD / EDIT CAR MODAL */}
       {showCarForm && (
         <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
@@ -1917,7 +2160,9 @@ export default function AdminDashboard({
                     type="text"
                     required
                     value={carForm.name}
-                    onChange={(e) => setCarForm({ ...carForm, name: e.target.value })}
+                    onChange={(e) =>
+                      setCarForm({ ...carForm, name: e.target.value })
+                    }
                     className={fieldInputCls}
                   />
                 </div>
@@ -1929,7 +2174,9 @@ export default function AdminDashboard({
                     type="text"
                     required
                     value={carForm.brand}
-                    onChange={(e) => setCarForm({ ...carForm, brand: e.target.value })}
+                    onChange={(e) =>
+                      setCarForm({ ...carForm, brand: e.target.value })
+                    }
                     className={fieldInputCls}
                   />
                 </div>
@@ -1944,7 +2191,9 @@ export default function AdminDashboard({
                     type="text"
                     required
                     value={carForm.category}
-                    onChange={(e) => setCarForm({ ...carForm, category: e.target.value })}
+                    onChange={(e) =>
+                      setCarForm({ ...carForm, category: e.target.value })
+                    }
                     className={fieldInputCls}
                   />
                 </div>
@@ -1957,7 +2206,10 @@ export default function AdminDashboard({
                     required
                     value={carForm.pricePerDay}
                     onChange={(e) =>
-                      setCarForm({ ...carForm, pricePerDay: Number(e.target.value) })
+                      setCarForm({
+                        ...carForm,
+                        pricePerDay: Number(e.target.value),
+                      })
                     }
                     className={fieldInputCls}
                   />
