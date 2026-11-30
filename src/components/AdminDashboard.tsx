@@ -27,6 +27,8 @@ import {
   FileText,
   Upload,
   Clock,
+  Search,
+  RotateCcw,
 } from "lucide-react";
 import {
   formatRupiah,
@@ -156,14 +158,13 @@ export default function AdminDashboard({
   const [cars, setCars] = useState<CarItem[]>([]);
   const [setting, setSetting] = useState<SettingItem | null>(null);
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
   const [loadingData, setLoadingData] = useState(false);
   const [toast, setToast] = useState("");
 
-  // Monthly Recap Filter (Month & Year)
+  // Unified Month & Year Filter (for both displayed bookings list AND Excel/PDF recap)
   const today = new Date();
-  const [recapMonth, setRecapMonth] = useState<string>(
-    String(today.getMonth())
-  );
+  const [recapMonth, setRecapMonth] = useState<string>("ALL");
   const [recapYear, setRecapYear] = useState<string>(
     String(today.getFullYear())
   );
@@ -474,19 +475,30 @@ export default function AdminDashboard({
     }
   }
 
-  // Monthly Recap Filtered Bookings
+  // Unified Month & Year Filtered Bookings (used by list AND Excel/PDF export)
   const recapBookings = useMemo(() => {
     return bookings.filter((b) => {
-      const dt = new Date(b.startDate);
-      const matchYear = String(dt.getFullYear()) === recapYear;
+      const startDt = new Date(b.startDate);
+      const endDt = new Date(b.endDate);
+
+      const matchYear =
+        recapYear === "ALL" ||
+        String(startDt.getFullYear()) === recapYear ||
+        String(endDt.getFullYear()) === recapYear;
+
       const matchMonth =
-        recapMonth === "ALL" || String(dt.getMonth()) === recapMonth;
+        recapMonth === "ALL" ||
+        String(startDt.getMonth()) === recapMonth ||
+        String(endDt.getMonth()) === recapMonth;
+
       return matchYear && matchMonth;
     });
   }, [bookings, recapMonth, recapYear]);
 
   const recapPeriodLabel = useMemo(() => {
-    if (recapMonth === "ALL") return `Tahun ${recapYear}`;
+    if (recapMonth === "ALL" && recapYear === "ALL") return "Semua Periode";
+    if (recapMonth === "ALL") return `Semua Bulan ${recapYear}`;
+    if (recapYear === "ALL") return `Bulan ${MONTH_NAMES[Number(recapMonth)]}`;
     return `${MONTH_NAMES[Number(recapMonth)]} ${recapYear}`;
   }, [recapMonth, recapYear]);
 
@@ -617,10 +629,31 @@ export default function AdminDashboard({
     .filter((b) => ["CONFIRMED", "ONGOING", "COMPLETED"].includes(b.status))
     .reduce((acc, b) => acc + b.totalPrice, 0);
 
-  const filteredBookings =
-    statusFilter === "ALL"
-      ? bookings
-      : bookings.filter((b) => b.status === statusFilter);
+  // Search + Month/Year Filtered Bookings (before status filter, so status pills can show accurate counts)
+  const searchedAndMonthBookings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return recapBookings;
+    return recapBookings.filter(
+      (b) =>
+        b.bookingCode.toLowerCase().includes(q) ||
+        b.customerName.toLowerCase().includes(q) ||
+        b.customerPhone.toLowerCase().includes(q) ||
+        b.customerKtpNumber.toLowerCase().includes(q) ||
+        b.car.name.toLowerCase().includes(q) ||
+        b.guaranteeMotorBrand.toLowerCase().includes(q) ||
+        b.guaranteeMotorPlate.toLowerCase().includes(q)
+    );
+  }, [recapBookings, searchQuery]);
+
+  const filteredBookings = useMemo(() => {
+    if (statusFilter === "ALL") return searchedAndMonthBookings;
+    return searchedAndMonthBookings.filter((b) => b.status === statusFilter);
+  }, [searchedAndMonthBookings, statusFilter]);
+
+  const hasActiveBookingFilter =
+    searchQuery.trim() !== "" ||
+    recapMonth !== "ALL" ||
+    statusFilter !== "ALL";
 
   return (
     <div className="min-h-screen bg-[#f3f1ec] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
@@ -800,114 +833,176 @@ export default function AdminDashboard({
           </div>
         ) : activeTab === "bookings" ? (
           <div className="animate-fade-up space-y-5">
-            {/* MONTHLY RECAP EXPORT BAR (EXCEL & PDF) */}
-            <div className="luxury-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className="text-base font-bold text-zinc-900 dark:text-white">
-                  Download Rekap Bulanan (Excel &amp; PDF)
-                </h2>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Periode <strong>{recapPeriodLabel}</strong>:{" "}
-                  <strong>{recapBookings.length} pesanan</strong> • Pendapatan:{" "}
-                  <strong className="text-[#9e7812] dark:text-amber-300">
-                    {formatRupiah(recapRevenue)}
-                  </strong>
-                </p>
+            {/* UNIFIED FILTER (SEARCH + MONTH/YEAR) & MONTHLY RECAP EXPORT BAR */}
+            <div className="luxury-card rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+                    Filter Pesanan &amp; Rekap Bulanan (Excel &amp; PDF)
+                  </h2>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    Periode <strong>{recapPeriodLabel}</strong>:{" "}
+                    <strong>{recapBookings.length} pesanan</strong> • Pendapatan:{" "}
+                    <strong className="text-[#9e7812] dark:text-amber-300">
+                      {formatRupiah(recapRevenue)}
+                    </strong>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {/* Month Select — filters both the list below AND Excel/PDF export */}
+                  <div className="relative">
+                    <select
+                      value={recapMonth}
+                      onChange={(e) => setRecapMonth(e.target.value)}
+                      className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    >
+                      <option
+                        value="ALL"
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      >
+                        Semua Bulan
+                      </option>
+                      {MONTH_NAMES.map((mName, idx) => (
+                        <option
+                          key={mName}
+                          value={String(idx)}
+                          className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        >
+                          {mName}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                  </div>
+
+                  {/* Year Select */}
+                  <div className="relative">
+                    <select
+                      value={recapYear}
+                      onChange={(e) => setRecapYear(e.target.value)}
+                      className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    >
+                      <option
+                        value="ALL"
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      >
+                        Semua Tahun
+                      </option>
+                      {["2025", "2026", "2027"].map((yr) => (
+                        <option
+                          key={yr}
+                          value={yr}
+                          className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        >
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                  </div>
+
+                  {/* Download Excel Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadMonthlyExcel(filteredBookings, recapPeriodLabel);
+                      showToast(`Rekap Excel (${recapPeriodLabel}) berhasil diunduh!`);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm cursor-pointer"
+                  >
+                    <FileSpreadsheet className="h-4 w-4 shrink-0" />
+                    <span>Download Excel (.xlsx)</span>
+                  </button>
+
+                  {/* Download PDF Button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadMonthlyPdf(filteredBookings, recapPeriodLabel);
+                      showToast(`Rekap PDF (${recapPeriodLabel}) berhasil diunduh!`);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors shadow-sm cursor-pointer"
+                  >
+                    <FileText className="h-4 w-4 shrink-0" />
+                    <span>Download PDF (.pdf)</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                {/* Month Select */}
-                <div className="relative">
-                  <select
-                    value={recapMonth}
-                    onChange={(e) => setRecapMonth(e.target.value)}
-                    className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
-                  >
-                    <option
-                      value="ALL"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+              {/* Search Box by Customer Name, Booking Code, WA, Car, or Plate */}
+              <div className="pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                  <input
+                    type="text"
+                    placeholder="Cari nama penyewa, kode booking (M4H4-...), no. WA, atau nama mobil..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                      aria-label="Hapus pencarian"
                     >
-                      Semua Bulan
-                    </option>
-                    {MONTH_NAMES.map((mName, idx) => (
-                      <option
-                        key={mName}
-                        value={String(idx)}
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                      >
-                        {mName}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
 
-                {/* Year Select */}
-                <div className="relative">
-                  <select
-                    value={recapYear}
-                    onChange={(e) => setRecapYear(e.target.value)}
-                    className="appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3.5 pr-9 py-2 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                {hasActiveBookingFilter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setRecapMonth("ALL");
+                      setStatusFilter("ALL");
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-4 py-2.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer shrink-0"
                   >
-                    {["2025", "2026", "2027"].map((yr) => (
-                      <option
-                        key={yr}
-                        value={yr}
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
-                      >
-                        {yr}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                </div>
-
-                {/* Download Excel Button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadMonthlyExcel(recapBookings, recapPeriodLabel);
-                    showToast(`Rekap Excel (${recapPeriodLabel}) berhasil diunduh!`);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm cursor-pointer"
-                >
-                  <FileSpreadsheet className="h-4 w-4" />
-                  Download Excel (.xlsx)
-                </button>
-
-                {/* Download PDF Button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadMonthlyPdf(recapBookings, recapPeriodLabel);
-                    showToast(`Rekap PDF (${recapPeriodLabel}) berhasil diunduh!`);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors shadow-sm cursor-pointer"
-                >
-                  <FileText className="h-4 w-4" />
-                  Download PDF (.pdf)
-                </button>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset Filter
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Status Filters */}
-            <div className="flex flex-wrap gap-2">
-              {["ALL", "PENDING", "CONFIRMED", "ONGOING", "COMPLETED", "CANCELLED"].map(
-                (st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setStatusFilter(st)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-                      statusFilter === st
-                        ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300"
-                        : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
-                    }`}
-                  >
-                    {st === "ALL" ? "Semua" : BOOKING_STATUS_META[st]?.label || st}
-                  </button>
-                )
-              )}
+            {/* Status Filters with Live Counts */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                {["ALL", "PENDING", "CONFIRMED", "ONGOING", "COMPLETED", "CANCELLED"].map(
+                  (st) => {
+                    const count =
+                      st === "ALL"
+                        ? searchedAndMonthBookings.length
+                        : searchedAndMonthBookings.filter((b) => b.status === st)
+                            .length;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setStatusFilter(st)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                          statusFilter === st
+                            ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300"
+                            : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                        }`}
+                      >
+                        {st === "ALL"
+                          ? `Semua (${count})`
+                          : `${BOOKING_STATUS_META[st]?.label || st} (${count})`}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                Menampilkan <strong>{filteredBookings.length}</strong> dari{" "}
+                <strong>{bookings.length}</strong> total pesanan
+              </span>
             </div>
 
             {filteredBookings.length === 0 ? (
