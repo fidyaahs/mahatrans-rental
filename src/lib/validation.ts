@@ -13,6 +13,16 @@ export const createBookingSchema = z.object({
     .trim()
     .regex(/^\d{16}$/, "Nomor NIK KTP harus tepat 16 digit angka"),
   customerAddress: z.string().trim().min(8, "Alamat lengkap wajib diisi"),
+  ktpImageUrl: z
+    .string()
+    .min(20, "Foto / dokumen KTP wajib diunggah"),
+  selfieKtpImageUrl: z
+    .string()
+    .min(20, "Foto selfie bersama KTP wajib diambil / diunggah"),
+  faceMatchScore: z.coerce.number().int().min(0).max(100),
+  faceMatchStatus: z
+    .enum(["VERIFIED", "MANUAL_REVIEW"])
+    .default("VERIFIED"),
   guaranteeMotorBrand: z
     .string()
     .trim()

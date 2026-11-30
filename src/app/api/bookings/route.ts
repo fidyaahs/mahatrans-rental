@@ -35,6 +35,8 @@ export async function GET(request: NextRequest) {
         booking: {
           ...booking,
           customerKtpNumber: maskKtp(booking.customerKtpNumber),
+          ktpImageUrl: null,
+          selfieKtpImageUrl: null,
         },
         setting,
       });
@@ -161,6 +163,10 @@ export async function POST(request: NextRequest) {
         customerPhone: data.customerPhone,
         customerKtpNumber: data.customerKtpNumber,
         customerAddress: data.customerAddress,
+        ktpImageUrl: data.ktpImageUrl,
+        selfieKtpImageUrl: data.selfieKtpImageUrl,
+        faceMatchScore: data.faceMatchScore,
+        faceMatchStatus: data.faceMatchStatus,
         guaranteeMotorBrand: data.guaranteeMotorBrand,
         guaranteeMotorYear: data.guaranteeMotorYear,
         guaranteeMotorPlate: data.guaranteeMotorPlate.toUpperCase(),

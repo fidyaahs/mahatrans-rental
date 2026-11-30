@@ -29,6 +29,8 @@ import {
   Clock,
   Search,
   RotateCcw,
+  ScanFace,
+  Eye,
 } from "lucide-react";
 import {
   formatRupiah,
@@ -55,6 +57,10 @@ interface BookingRow {
   customerPhone: string;
   customerKtpNumber: string;
   customerAddress: string;
+  ktpImageUrl?: string | null;
+  selfieKtpImageUrl?: string | null;
+  faceMatchScore?: number | null;
+  faceMatchStatus?: string | null;
   guaranteeMotorBrand: string;
   guaranteeMotorYear: number;
   guaranteeMotorPlate: string;
@@ -171,6 +177,9 @@ export default function AdminDashboard({
 
   // Pop-up modal when status is updated
   const [statusPopup, setStatusPopup] = useState<StatusPopupInfo | null>(null);
+  const [previewKtpBooking, setPreviewKtpBooking] = useState<BookingRow | null>(
+    null
+  );
 
   // Calendar view state
   const [calYear, setCalYear] = useState(today.getFullYear());
@@ -1057,6 +1066,24 @@ export default function AdminDashboard({
                             <p className="text-zinc-600 dark:text-zinc-400">
                               {b.customerAddress}
                             </p>
+                            {typeof b.faceMatchScore === "number" && (
+                              <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                                  <ScanFace className="h-3 w-3" />
+                                  Wajah KTP Cocok ({b.faceMatchScore}%)
+                                </span>
+                                {(b.ktpImageUrl || b.selfieKtpImageUrl) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewKtpBooking(b)}
+                                    className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/45 bg-[#d4af37]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer"
+                                  >
+                                    <Eye className="h-3 w-3" />
+                                    Lihat KTP &amp; Selfie
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </div>
 
                           <div className="space-y-1">
@@ -1769,6 +1796,96 @@ export default function AdminDashboard({
             >
               OK, Mengerti
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* PREVIEW KTP & SELFIE VERIFICATION MODAL FOR ADMIN */}
+      {previewKtpBooking && (
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
+                  Bukti Verifikasi e-KYC Penyewa
+                </p>
+                <h3 className="text-lg font-extrabold text-zinc-900 dark:text-white">
+                  {previewKtpBooking.customerName} ({previewKtpBooking.bookingCode})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewKtpBooking(null)}
+                className="rounded-lg p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs">
+              <span className="text-zinc-800 dark:text-zinc-200">
+                NIK KTP:{" "}
+                <strong className="font-mono">{previewKtpBooking.customerKtpNumber}</strong>
+              </span>
+              {typeof previewKtpBooking.faceMatchScore === "number" && (
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-800 dark:text-emerald-300">
+                  <ScanFace className="h-4 w-4" />
+                  Skor Kecocokan Wajah AI: {previewKtpBooking.faceMatchScore}% (Sesuai KTP)
+                </span>
+              )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                  1. Foto / Dokumen KTP
+                </p>
+                <div className="relative h-56 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
+                  {previewKtpBooking.ktpImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewKtpBooking.ktpImageUrl}
+                      alt="Foto KTP Penyewa"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+                      Tidak ada foto KTP
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                  2. Foto Selfie Memegang KTP
+                </p>
+                <div className="relative h-56 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
+                  {previewKtpBooking.selfieKtpImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewKtpBooking.selfieKtpImageUrl}
+                      alt="Foto Selfie Penyewa"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+                      Tidak ada foto selfie
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-[#d4af37]/20 dark:border-zinc-800">
+              <button
+                type="button"
+                onClick={() => setPreviewKtpBooking(null)}
+                className="gold-button rounded-xl px-6 py-2.5 text-xs font-bold cursor-pointer"
+              >
+                Tutup Preview
+              </button>
+            </div>
           </div>
         </div>
       )}

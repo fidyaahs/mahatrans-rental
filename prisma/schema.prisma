@@ -57,6 +57,10 @@ model Booking {
   customerPhone       String
   customerKtpNumber   String
   customerAddress     String
+  ktpImageUrl         String?
+  selfieKtpImageUrl   String?
+  faceMatchScore      Int?
+  faceMatchStatus     String?       @default("UNVERIFIED")
   guaranteeMotorBrand String
   guaranteeMotorYear  Int
   guaranteeMotorPlate String
