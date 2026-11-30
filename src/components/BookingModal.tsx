@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { formatRupiah, formatDateId } from "@/lib/format";
 import DatePickerInput from "./DatePickerInput";
+import KtpFaceVerifier, { KtpVerificationResult } from "./KtpFaceVerifier";
 
 export interface CarItem {
   id: string;
@@ -67,6 +68,7 @@ interface CreatedBooking {
   endDate: string;
   pickupTime: string;
   returnTime: string;
+  faceMatchScore?: number | null;
   totalDays: number;
   withDriver: boolean;
   totalPrice: number;
@@ -132,6 +134,13 @@ export default function BookingModal({
   const [withDriver, setWithDriver] = useState(false);
   const [notes, setNotes] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const [ktpVerification, setKtpVerification] = useState<KtpVerificationResult>({
+    ktpImageUrl: "",
+    selfieKtpImageUrl: "",
+    faceMatchScore: 0,
+    faceMatchStatus: "UNVERIFIED",
+    isVerified: false,
+  });
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -183,6 +192,17 @@ export default function BookingModal({
       errors.customerAddress = "Alamat lengkap wajib diisi.";
     }
 
+    if (!ktpVerification.ktpImageUrl) {
+      errors.ktpVerification =
+        "Wajib mengunggah foto atau dokumen PDF KTP Anda pada Tahap 1.";
+    } else if (!ktpVerification.selfieKtpImageUrl) {
+      errors.ktpVerification =
+        "Wajib mengambil atau mengunggah foto selfie memegang KTP pada Tahap 2.";
+    } else if (!ktpVerification.isVerified) {
+      errors.ktpVerification =
+        "Verifikasi wajah belum cocok dengan KTP. Silakan foto ulang dengan wajah dan KTP yang jelas.";
+    }
+
     if (guaranteeMotorBrand.trim().length < 3) {
       errors.guaranteeMotorBrand = "Merk & tipe motor jaminan wajib diisi.";
     }
@@ -210,6 +230,7 @@ export default function BookingModal({
       "customerPhone",
       "customerKtpNumber",
       "customerAddress",
+      "ktpVerification",
       "guaranteeMotorBrand",
       "guaranteeMotorYear",
       "guaranteeMotorPlate",
@@ -250,6 +271,10 @@ export default function BookingModal({
           customerPhone,
           customerKtpNumber: customerKtpNumber.trim(),
           customerAddress,
+          ktpImageUrl: ktpVerification.ktpImageUrl,
+          selfieKtpImageUrl: ktpVerification.selfieKtpImageUrl,
+          faceMatchScore: ktpVerification.faceMatchScore,
+          faceMatchStatus: "VERIFIED",
           guaranteeMotorBrand,
           guaranteeMotorYear: Number(guaranteeMotorYear),
           guaranteeMotorPlate,
@@ -309,6 +334,7 @@ export default function BookingModal({
       `• Nama : ${booking.customerName}`,
       `• No. WhatsApp : ${booking.customerPhone}`,
       `• Alamat : ${booking.customerAddress || customerAddress}`,
+      `• Verifikasi Wajah KTP : Terverifikasi (${booking.faceMatchScore || ktpVerification.faceMatchScore}% Cocok)`,
       ``,
       `*JAMINAN MOTOR (2019+)*`,
       `• Unit Motor : ${booking.guaranteeMotorBrand} (${booking.guaranteeMotorYear})`,
@@ -734,6 +760,20 @@ export default function BookingModal({
                       </p>
                     )}
                   </div>
+                </div>
+
+                {/* e-KYC: Upload KTP (Image/PDF) + Live Selfie + AI Face Matching */}
+                <div className="pt-2">
+                  <KtpFaceVerifier
+                    hasError={Boolean(fieldErrors.ktpVerification)}
+                    errorMessage={fieldErrors.ktpVerification}
+                    onChange={(res) => {
+                      setKtpVerification(res);
+                      if (res.isVerified) {
+                        clearError("ktpVerification");
+                      }
+                    }}
+                  />
                 </div>
               </div>
 
