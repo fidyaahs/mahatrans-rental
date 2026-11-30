@@ -13,6 +13,8 @@ import {
   Car as CarIcon,
   UserCheck,
   Loader2,
+  Clock,
+  ChevronDown,
 } from "lucide-react";
 import { formatRupiah, formatDateId } from "@/lib/format";
 import DatePickerInput from "./DatePickerInput";
@@ -63,12 +65,34 @@ interface CreatedBooking {
   guaranteeMotorPlate: string;
   startDate: string;
   endDate: string;
+  pickupTime: string;
+  returnTime: string;
   totalDays: number;
   withDriver: boolean;
   totalPrice: number;
   notes?: string | null;
   car: CarItem;
 }
+
+const TIME_SLOTS = [
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+  "22:00",
+];
 
 function getTodayStr(): string {
   const now = new Date();
@@ -103,6 +127,8 @@ export default function BookingModal({
   const [guaranteeMotorPlate, setGuaranteeMotorPlate] = useState("");
   const [startDate, setStartDate] = useState(initialStartDate || getTodayStr());
   const [endDate, setEndDate] = useState(initialEndDate || getTomorrowStr());
+  const [pickupTime, setPickupTime] = useState("09:00");
+  const [returnTime, setReturnTime] = useState("09:00");
   const [withDriver, setWithDriver] = useState(false);
   const [notes, setNotes] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -229,6 +255,8 @@ export default function BookingModal({
           guaranteeMotorPlate,
           startDate,
           endDate,
+          pickupTime,
+          returnTime,
           withDriver,
           notes,
           agreeTerms: true,
@@ -242,6 +270,12 @@ export default function BookingModal({
       }
 
       setCreatedBooking(data.booking);
+
+      // Automatically open WhatsApp confirmation chat to Admin
+      const waUrl = buildWhatsAppUrl(data.booking);
+      setTimeout(() => {
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      }, 350);
     } catch {
       setServerError("Koneksi gagal. Pastikan jaringan aktif dan coba lagi.");
     } finally {
@@ -267,7 +301,8 @@ export default function BookingModal({
       `• Unit Mobil : *${booking.car.name}*`,
       `• Layanan : ${booking.withDriver ? "Dengan Sopir" : "Lepas Kunci"}`,
       `• Tanggal Sewa : ${formatDateId(booking.startDate)} - ${formatDateId(booking.endDate)}`,
-      `• Durasi : ${booking.totalDays} Hari`,
+      `• Jam Ambil & Kembali : ${booking.pickupTime || pickupTime} WIB - ${booking.returnTime || returnTime} WIB`,
+      `• Durasi : ${booking.totalDays} Hari (Hitungan 24 Jam)`,
       `• Total : *${formatRupiah(booking.totalPrice)}*`,
       ``,
       `*DATA PENYEWA*`,
@@ -390,6 +425,13 @@ export default function BookingModal({
                   </span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400">Jam Ambil &amp; Kembali</span>
+                  <span className="font-semibold text-[#9e7812] dark:text-amber-300">
+                    {createdBooking.pickupTime || pickupTime} WIB –{" "}
+                    {createdBooking.returnTime || returnTime} WIB
+                  </span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400">Jaminan Motor</span>
                   <span className="font-medium text-zinc-800 dark:text-zinc-200">
                     {createdBooking.guaranteeMotorBrand} ({createdBooking.guaranteeMotorYear})
@@ -506,6 +548,62 @@ export default function BookingModal({
                       {fieldErrors.endDate}
                     </p>
                   )}
+                </div>
+              </div>
+
+              {/* Pickup & Return Time (24-Hour Rental System) */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    Jam Pengambilan Unit *
+                  </label>
+                  <div className="relative">
+                    <Clock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                    <select
+                      value={pickupTime}
+                      onChange={(e) => {
+                        setPickupTime(e.target.value);
+                        setReturnTime(e.target.value);
+                      }}
+                      className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-sm font-medium text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    >
+                      {TIME_SLOTS.map((t) => (
+                        <option
+                          key={`pick-${t}`}
+                          value={t}
+                          className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        >
+                          {t} WIB
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    Jam Pengembalian Unit (Sewa 24 Jam) *
+                  </label>
+                  <div className="relative">
+                    <Clock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                    <select
+                      value={returnTime}
+                      onChange={(e) => setReturnTime(e.target.value)}
+                      className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-sm font-medium text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    >
+                      {TIME_SLOTS.map((t) => (
+                        <option
+                          key={`ret-${t}`}
+                          value={t}
+                          className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        >
+                          {t} WIB
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                  </div>
                 </div>
               </div>
 

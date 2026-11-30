@@ -28,6 +28,14 @@ export const createBookingSchema = z.object({
     .min(4, "Plat nomor motor jaminan wajib diisi"),
   startDate: z.string().min(1, "Tanggal mulai sewa wajib diisi"),
   endDate: z.string().min(1, "Tanggal selesai sewa wajib diisi"),
+  pickupTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/, "Format jam pengambilan tidak valid")
+    .default("09:00"),
+  returnTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/, "Format jam pengembalian tidak valid")
+    .default("09:00"),
   withDriver: z.boolean().default(false),
   notes: z.string().trim().max(500).optional().default(""),
   agreeTerms: z.literal(true, {

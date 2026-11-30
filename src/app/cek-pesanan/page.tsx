@@ -9,6 +9,7 @@ import {
   Loader2,
   MessageCircle,
   Calendar,
+  Clock,
   Bike,
   ArrowLeft,
   AlertCircle,
@@ -32,6 +33,8 @@ interface BookingDetail {
   guaranteeMotorPlate: string;
   startDate: string;
   endDate: string;
+  pickupTime?: string;
+  returnTime?: string;
   totalDays: number;
   withDriver: boolean;
   totalPrice: number;
@@ -116,6 +119,7 @@ function CekPesananContent() {
       `• Nama Penyewa : ${b.customerName}`,
       `• Unit Mobil : *${b.car.name}*`,
       `• Tanggal Sewa : ${formatDateId(b.startDate)} - ${formatDateId(b.endDate)} (${b.totalDays} Hari)`,
+      `• Jam Ambil & Kembali : ${b.pickupTime || "09:00"} WIB - ${b.returnTime || "09:00"} WIB`,
       `• Total : *${formatRupiah(b.totalPrice)}*`,
       ``,
       `Terima kasih Admin.`,
@@ -224,6 +228,11 @@ function CekPesananContent() {
                     <Calendar className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                     {formatDateId(booking.startDate)} – {formatDateId(booking.endDate)} (
                     {booking.totalDays} hari)
+                  </p>
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-[#9e7812] dark:text-amber-300">
+                    <Clock className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
+                    Jam Ambil: {booking.pickupTime || "09:00"} WIB • Kembali:{" "}
+                    {booking.returnTime || "09:00"} WIB
                   </p>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Layanan: {booking.withDriver ? "Dengan Sopir" : "Lepas Kunci"}

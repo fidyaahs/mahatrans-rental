@@ -11,6 +11,8 @@ export interface ExportBookingItem {
   guaranteeMotorPlate: string;
   startDate: string;
   endDate: string;
+  pickupTime?: string;
+  returnTime?: string;
   totalDays: number;
   withDriver: boolean;
   totalPrice: number;
@@ -184,8 +186,8 @@ export function downloadMonthlyExcel(
         b.customerKtpNumber,
         b.car.name,
         b.withDriver ? "Dengan Sopir" : "Lepas Kunci",
-        formatDateId(b.startDate),
-        formatDateId(b.endDate),
+        `${formatDateId(b.startDate)} (${b.pickupTime || "09:00"} WIB)`,
+        `${formatDateId(b.endDate)} (${b.returnTime || "09:00"} WIB)`,
         b.totalDays,
         `${b.guaranteeMotorBrand} (${b.guaranteeMotorYear})`,
         b.guaranteeMotorPlate,
