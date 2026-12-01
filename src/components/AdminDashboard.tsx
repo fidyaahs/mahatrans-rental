@@ -829,7 +829,7 @@ export default function AdminDashboard({
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 lg:px-8 space-y-6">
+      <main className="mx-auto max-w-7xl px-3.5 py-4 sm:py-5 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
         {/* Compact KPI Strip */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">

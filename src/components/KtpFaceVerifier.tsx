@@ -149,6 +149,38 @@ function resizeImageToDataUrl(
   return canvas.toDataURL("image/jpeg", quality);
 }
 
+function createDetectionCanvas(
+  img: HTMLImageElement,
+  maxDim = 560
+): { canvas: HTMLCanvasElement; scale: number } {
+  let w = img.width;
+  let h = img.height;
+  let scale = 1;
+  if (w > maxDim || h > maxDim) {
+    scale = Math.min(maxDim / w, maxDim / h);
+    w = Math.round(w * scale);
+    h = Math.round(h * scale);
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.drawImage(img, 0, 0, w, h);
+  }
+  return { canvas, scale };
+}
+
+function yieldToPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setTimeout(resolve, 40);
+      });
+    });
+  });
+}
+
 function cropFaceThumbnail(
   img: HTMLImageElement,
   box: { x: number; y: number; width: number; height: number }
@@ -210,7 +242,12 @@ export default function KtpFaceVerifier({
   }, []);
 
   useEffect(() => {
+    // Pre-warm AI models quietly in background so verification after capture is super fast
+    const timer = setTimeout(() => {
+      ensureFaceApiLoaded().catch(() => {});
+    }, 600);
     return () => {
+      clearTimeout(timer);
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
@@ -341,20 +378,35 @@ export default function KtpFaceVerifier({
       }
     }
 
+    // Draw directly at target resolution in one fast pass (no double encode/decode)
+    const maxDim = 960;
+    let dw = sw;
+    let dh = sh;
+    if (dw > maxDim || dh > maxDim) {
+      const ratio = Math.min(maxDim / dw, maxDim / dh);
+      dw = Math.round(dw * ratio);
+      dh = Math.round(dh * ratio);
+    }
+
     const canvas = document.createElement("canvas");
-    canvas.width = sw;
-    canvas.height = sh;
+    canvas.width = dw;
+    canvas.height = dh;
     const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
-      const rawUrl = canvas.toDataURL("image/jpeg", 0.92);
-      const img = await loadImageElement(rawUrl);
-      const resized = resizeImageToDataUrl(img, 960, 960, 0.85);
-      stopCamera();
-      setSelfieImageUrl(resized);
-      if (ktpImageUrl) {
-        await runFaceComparison(ktpImageUrl, resized);
-      }
+    if (!ctx) return;
+
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
+    const resized = canvas.toDataURL("image/jpeg", 0.85);
+
+    // 1. Immediately close modal & update preview BEFORE heavy AI runs
+    stopCamera();
+    setSelfieImageUrl(resized);
+
+    if (ktpImageUrl) {
+      setMatchingFace(true);
+      setStatusNote("Mencocokkan biometrik wajah KTP dengan foto selfie...");
+      // 2. Yield to browser paint so camera modal disappears instantaneously
+      await yieldToPaint();
+      await runFaceComparison(ktpImageUrl, resized);
     }
   }
 
@@ -442,6 +494,9 @@ export default function KtpFaceVerifier({
       const resized = resizeImageToDataUrl(img, 960, 960, 0.85);
       setSelfieImageUrl(resized);
       if (ktpImageUrl) {
+        setMatchingFace(true);
+        setStatusNote("Mencocokkan biometrik wajah KTP dengan foto selfie...");
+        await yieldToPaint();
         await runFaceComparison(ktpImageUrl, resized);
       }
     } catch {
@@ -450,22 +505,25 @@ export default function KtpFaceVerifier({
   }
 
   async function detectPrimaryFace(faceapi: any, imgEl: HTMLImageElement) {
+    // Downscale detection input to max 560px for 2-3x faster inference on mobile & laptops
+    const { canvas: detCanvas, scale } = createDetectionCanvas(imgEl, 560);
+
     // 1. Try SSD MobileNetV1 first (accurate for ID card & selfie portraits)
     let detections = await faceapi
       .detectAllFaces(
-        imgEl,
+        detCanvas,
         new faceapi.SsdMobilenetv1Options({ minConfidence: 0.24 })
       )
       .withFaceLandmarks()
       .withFaceDescriptors();
 
-    // 2. Fallback to TinyFaceDetector with high inputSize if SSD found nothing
+    // 2. Fallback to TinyFaceDetector if SSD found nothing
     if (!detections || detections.length === 0) {
       detections = await faceapi
         .detectAllFaces(
-          imgEl,
+          detCanvas,
           new faceapi.TinyFaceDetectorOptions({
-            inputSize: 512,
+            inputSize: 416,
             scoreThreshold: 0.2,
           })
         )
@@ -481,7 +539,19 @@ export default function KtpFaceVerifier({
         b.detection.box.width * b.detection.box.height -
         a.detection.box.width * a.detection.box.height
     );
-    return sorted[0];
+    const primary = sorted[0];
+    const box = primary.detection.box;
+
+    // Map box coordinates back to original image dimensions for crisp thumbnail crop
+    return {
+      descriptor: primary.descriptor,
+      box: {
+        x: box.x / scale,
+        y: box.y / scale,
+        width: box.width / scale,
+        height: box.height / scale,
+      },
+    };
   }
 
   async function runFaceComparison(ktpUrl: string, selfieUrl: string) {
@@ -501,13 +571,13 @@ export default function KtpFaceVerifier({
       ]);
 
       if (ktpDet) {
-        setKtpFaceCrop(cropFaceThumbnail(ktpImg, ktpDet.detection.box));
+        setKtpFaceCrop(cropFaceThumbnail(ktpImg, ktpDet.box));
       } else {
         setKtpFaceCrop("");
       }
 
       if (selfieDet) {
-        setSelfieFaceCrop(cropFaceThumbnail(selfieImg, selfieDet.detection.box));
+        setSelfieFaceCrop(cropFaceThumbnail(selfieImg, selfieDet.box));
       } else {
         setSelfieFaceCrop("");
       }
@@ -775,8 +845,8 @@ export default function KtpFaceVerifier({
       {cameraOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="animate-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 sm:bg-black/85 sm:backdrop-blur-md sm:p-4">
-            <div className="animate-modal-in relative flex h-[100dvh] w-full flex-col bg-black sm:h-auto sm:max-w-md sm:overflow-hidden sm:rounded-3xl sm:border sm:border-[#d4af37]/45 sm:shadow-2xl">
+          <div className="animate-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 sm:bg-black/80 sm:backdrop-blur-md sm:p-4">
+            <div className="animate-modal-in relative flex h-[100dvh] w-full flex-col bg-black sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:overflow-hidden sm:rounded-3xl sm:border sm:border-[#d4af37]/45 sm:shadow-2xl">
               {/* Top Bar */}
               <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-zinc-950/90 px-4 py-3 text-white shrink-0">
                 <div className="min-w-0">
@@ -810,8 +880,8 @@ export default function KtpFaceVerifier({
                 </div>
               </div>
 
-              {/* Portrait Camera Feed Area */}
-              <div className="relative flex-1 w-full overflow-hidden bg-black sm:flex-none sm:aspect-[3/4]">
+              {/* Portrait Camera Feed Area (Mobile Portrait 100dvh / Desktop 4:3) */}
+              <div className="relative flex-1 w-full overflow-hidden bg-black sm:flex-none sm:aspect-[4/3]">
                 <video
                   ref={videoRef}
                   playsInline
@@ -823,9 +893,9 @@ export default function KtpFaceVerifier({
                 />
 
                 {/* Subtle Face + KTP Alignment Guide Overlay */}
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 px-6">
-                  <div className="h-48 w-36 sm:h-52 sm:w-40 rounded-full border-2 border-dashed border-[#f3d37a]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]" />
-                  <div className="h-24 w-44 sm:h-28 sm:w-48 rounded-xl border-2 border-dashed border-white/75 flex items-center justify-center bg-black/15">
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3.5 sm:gap-3 px-6">
+                  <div className="h-44 w-32 sm:h-40 sm:w-32 rounded-full border-2 border-dashed border-[#f3d37a]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]" />
+                  <div className="h-20 w-40 sm:h-20 sm:w-44 rounded-xl border-2 border-dashed border-white/75 flex items-center justify-center bg-black/15">
                     <span className="rounded-md bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white/95">
                       Pegang KTP di sini
                     </span>
