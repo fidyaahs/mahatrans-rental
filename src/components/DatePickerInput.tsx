@@ -55,6 +55,7 @@ export default function DatePickerInput({
   hasError = false,
 }: DatePickerInputProps) {
   const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const initialRefDate =
@@ -71,7 +72,7 @@ export default function DatePickerInput({
   }, [value]);
 
   useEffect(() => {
-    function handleOutsideClick(e: MouseEvent) {
+    function handleOutsidePointer(e: MouseEvent | TouchEvent) {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
@@ -79,11 +80,31 @@ export default function DatePickerInput({
         setOpen(false);
       }
     }
-    if (open) {
-      document.addEventListener("mousedown", handleOutsideClick);
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
     }
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    if (open) {
+      document.addEventListener("mousedown", handleOutsidePointer);
+      document.addEventListener("touchstart", handleOutsidePointer, {
+        passive: true,
+      });
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutsidePointer);
+      document.removeEventListener("touchstart", handleOutsidePointer);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open]);
+
+  function handleToggleOpen() {
+    if (!open && containerRef.current && typeof window !== "undefined") {
+      const rect = containerRef.current.getBoundingClientRect();
+      const popoverWidth = Math.min(296, window.innerWidth - 32);
+      setAlignRight(rect.left + popoverWidth > window.innerWidth - 12);
+    }
+    setOpen((o) => !o);
+  }
 
   const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
@@ -115,7 +136,7 @@ export default function DatePickerInput({
       <button
         id={id}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={handleToggleOpen}
         className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
           hasError
             ? "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/35 dark:text-rose-100"
@@ -137,7 +158,11 @@ export default function DatePickerInput({
       </button>
 
       {open && (
-        <div className="animate-popover-in absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[#d4af37]/35 bg-white p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80">
+        <div
+          className={`animate-popover-in absolute z-50 mt-2 w-[min(18.5rem,calc(100vw-2rem))] rounded-2xl border border-[#d4af37]/35 bg-white p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80 ${
+            alignRight ? "right-0" : "left-0"
+          }`}
+        >
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-3">
             <button

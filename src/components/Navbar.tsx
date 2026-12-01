@@ -122,28 +122,28 @@ export default function Navbar() {
           <Link
             href="/#armada"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-[#e6e2d6] dark:hover:bg-zinc-900"
+            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
           >
             Armada &amp; Harga
           </Link>
           <Link
             href="/#syarat"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-[#e6e2d6] dark:hover:bg-zinc-900"
+            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
           >
             Syarat Sewa
           </Link>
           <Link
             href="/#cara-sewa"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-[#e6e2d6] dark:hover:bg-zinc-900"
+            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
           >
             Cara Sewa
           </Link>
           <Link
             href="/cek-pesanan"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-[#e6e2d6] dark:hover:bg-zinc-900"
+            className="block rounded-lg px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
           >
             Cek Status Pesanan
           </Link>

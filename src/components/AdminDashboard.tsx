@@ -831,55 +831,55 @@ export default function AdminDashboard({
 
       <main className="mx-auto max-w-7xl px-3.5 py-6 sm:px-6 lg:px-8 space-y-6">
         {/* Compact KPI Strip */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 Total Pesanan
               </p>
-              <p className="mt-0.5 text-2xl font-extrabold text-zinc-900 dark:text-white">
+              <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white">
                 {bookings.length}
               </p>
             </div>
-            <span className="rounded-xl bg-[#d4af37]/15 p-2.5 text-[#9e7812] dark:text-amber-300">
-              <ClipboardList className="h-5 w-5" />
+            <span className="rounded-xl bg-[#d4af37]/15 p-2 sm:p-2.5 text-[#9e7812] dark:text-amber-300 shrink-0">
+              <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           </div>
 
-          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 Menunggu
               </p>
-              <p className="mt-0.5 text-2xl font-extrabold gold-gradient-text">
+              <p className="mt-0.5 text-xl sm:text-2xl font-extrabold gold-gradient-text">
                 {pendingCount}
               </p>
             </div>
-            <span className="rounded-xl bg-amber-500/15 p-2.5 text-amber-600 dark:text-amber-300">
-              <Clock className="h-5 w-5" />
+            <span className="rounded-xl bg-amber-500/15 p-2 sm:p-2.5 text-amber-600 dark:text-amber-300 shrink-0">
+              <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           </div>
 
-          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 Sedang Disewa
               </p>
-              <p className="mt-0.5 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
                 {ongoingCount}
               </p>
             </div>
-            <span className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-600 dark:text-emerald-400">
-              <CarIcon className="h-5 w-5" />
+            <span className="rounded-xl bg-emerald-500/15 p-2 sm:p-2.5 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <CarIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
           </div>
 
-          <div className="luxury-card rounded-2xl px-4 py-3.5 flex items-center justify-between">
+          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 Pendapatan ({recapPeriodLabel})
               </p>
-              <p className="mt-0.5 text-lg sm:text-xl font-extrabold gold-gradient-text truncate">
+              <p className="mt-0.5 text-base sm:text-xl font-extrabold gold-gradient-text truncate">
                 {formatRupiah(recapRevenue)}
               </p>
             </div>
@@ -920,11 +920,11 @@ export default function AdminDashboard({
 
               {/* Filter Month/Year + Export Buttons */}
               <div className="flex flex-wrap items-center gap-2">
-                <div className="relative">
+                <div className="relative flex-1 sm:flex-none min-w-[120px]">
                   <select
                     value={recapMonth}
                     onChange={(e) => setRecapMonth(e.target.value)}
-                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="w-full h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     <option
                       value="ALL"
@@ -945,11 +945,11 @@ export default function AdminDashboard({
                   <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                 </div>
 
-                <div className="relative">
+                <div className="relative flex-1 sm:flex-none min-w-[100px]">
                   <select
                     value={recapYear}
                     onChange={(e) => setRecapYear(e.target.value)}
-                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="w-full h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     <option
                       value="ALL"
@@ -1317,20 +1317,38 @@ export default function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => setDetailBookingId(b.id)}
-                            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 text-xs font-bold text-[#8a6a10] dark:text-amber-300"
+                            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-2.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300 shrink-0 cursor-pointer"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             <span>Detail</span>
                           </button>
 
                           <a
-                            href={`https://api.whatsapp.com/send?phone=${cleanPhone}`}
+                            href={`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(
+                              `Halo Kak ${b.customerName},\nKami dari Admin *M4H4 Trans* ingin mengonfirmasi pesanan sewa mobil Anda:\n\n• Kode Booking: *${b.bookingCode}*\n• Unit: *${b.car.name}*\n• Tanggal: ${formatDateId(
+                                b.startDate
+                              )} - ${formatDateId(
+                                b.endDate
+                              )}\n• Jam Ambil & Kembali: ${pickT} WIB - ${retT} WIB\n• Status: *${
+                                meta.label
+                              }*`
+                            )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 shrink-0"
+                            title="Chat WhatsApp Penyewa"
                           >
                             <MessageCircle className="h-4 w-4" />
                           </a>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBooking(b.id)}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 shrink-0 cursor-pointer"
+                            title="Hapus Pesanan"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </div>
                     );
@@ -1846,11 +1864,11 @@ export default function AdminDashboard({
 
       {/* BOOKING FULL DETAIL, TIME EDIT, & KTP/SELFIE MODAL */}
       {detailBooking && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-6 space-y-5 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3.5">
-              <div>
-                <div className="flex items-center gap-2">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="animate-modal-in relative my-2 sm:my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-4 sm:p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-2 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3.5">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm font-extrabold text-[#9e7812] dark:text-amber-300">
                     {detailBooking.bookingCode}
                   </span>
@@ -2093,14 +2111,14 @@ export default function AdminDashboard({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-[#d4af37]/20 dark:border-zinc-800">
               <a
                 href={`https://api.whatsapp.com/send?phone=${detailBooking.customerPhone
                   .replace(/\D/g, "")
                   .replace(/^0/, "62")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-500"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-500"
               >
                 <MessageCircle className="h-4 w-4" />
                 Hubungi Penyewa via WA
@@ -2160,8 +2178,8 @@ export default function AdminDashboard({
 
       {/* ADD / EDIT CAR MODAL */}
       {showCarForm && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="animate-modal-in relative my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
+        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="animate-modal-in relative my-2 sm:my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-4 sm:p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
               <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                 {carForm.id ? "Edit Data Mobil" : "Tambah Mobil Baru"}

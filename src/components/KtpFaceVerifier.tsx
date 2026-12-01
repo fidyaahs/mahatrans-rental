@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   Upload,
   Camera,
@@ -12,6 +13,7 @@ import {
   FileText,
   ScanFace,
   ShieldCheck,
+  SwitchCamera,
   X,
 } from "lucide-react";
 
@@ -190,6 +192,10 @@ export default function KtpFaceVerifier({
 
   // Live Camera Selfie state
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraFacing, setCameraFacing] = useState<"user" | "environment">(
+    "user"
+  );
+  const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -200,6 +206,7 @@ export default function KtpFaceVerifier({
       streamRef.current = null;
     }
     setCameraOpen(false);
+    setCameraStarting(false);
   }, []);
 
   useEffect(() => {
@@ -207,49 +214,142 @@ export default function KtpFaceVerifier({
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
+      document.body.style.overflow = "";
     };
   }, []);
 
-  async function startCamera() {
-    setCameraError("");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "user",
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setCameraOpen(true);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => {});
-        }
-      }, 80);
-    } catch {
-      setCameraError(
-        "Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan tombol Upload Foto Selfie."
-      );
+  // Attach active MediaStream reliably once modal & video element mount
+  useEffect(() => {
+    if (!cameraOpen) {
+      document.body.style.overflow = "";
+      return;
     }
+    document.body.style.overflow = "hidden";
+
+    const videoEl = videoRef.current;
+    const activeStream = streamRef.current;
+    if (videoEl && activeStream) {
+      videoEl.srcObject = activeStream;
+      videoEl.play().catch(() => {});
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [cameraOpen, cameraFacing]);
+
+  async function openCameraWithFacing(facing: "user" | "environment") {
+    setCameraError("");
+    setCameraStarting(true);
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraStarting(false);
+      setCameraError(
+        "Browser ini tidak mendukung akses kamera langsung. Silakan gunakan tombol Upload Selfie."
+      );
+      return;
+    }
+
+    // Stop any previous stream before switching
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+
+    const isPortraitViewport =
+      typeof window !== "undefined" &&
+      window.innerHeight >= window.innerWidth;
+
+    const preferredConstraints: MediaStreamConstraints = {
+      video: isPortraitViewport
+        ? {
+            facingMode: { ideal: facing },
+            aspectRatio: { ideal: 3 / 4 },
+            width: { ideal: 720 },
+            height: { ideal: 960 },
+          }
+        : {
+            facingMode: { ideal: facing },
+            aspectRatio: { ideal: 4 / 3 },
+            width: { ideal: 960 },
+            height: { ideal: 720 },
+          },
+      audio: false,
+    };
+
+    try {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(preferredConstraints);
+      } catch {
+        // Fallback for devices with strict resolution limits
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing },
+          audio: false,
+        });
+      }
+
+      streamRef.current = stream;
+      setCameraFacing(facing);
+      setCameraOpen(true);
+
+      // Attach immediately if video element is already mounted (e.g. camera flip)
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play().catch(() => {});
+      }
+    } catch {
+      setCameraOpen(false);
+      setCameraError(
+        "Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan tombol Upload Selfie."
+      );
+    } finally {
+      setCameraStarting(false);
+    }
+  }
+
+  function startCamera() {
+    openCameraWithFacing(cameraFacing);
+  }
+
+  function toggleCameraFacing() {
+    const next = cameraFacing === "user" ? "environment" : "user";
+    openCameraWithFacing(next);
   }
 
   async function captureFromCamera() {
     if (!videoRef.current) return;
     const video = videoRef.current;
-    const w = video.videoWidth || 640;
-    const h = video.videoHeight || 480;
+    const vw = video.videoWidth || 720;
+    const vh = video.videoHeight || 960;
+
+    const isPortraitViewport =
+      typeof window !== "undefined" &&
+      window.innerHeight >= window.innerWidth;
+
+    // Match the portrait 3:4 framing on mobile if the camera sensor delivers a wider landscape stream
+    let sx = 0;
+    let sy = 0;
+    let sw = vw;
+    let sh = vh;
+
+    if (isPortraitViewport && vw > vh) {
+      const targetWidth = Math.round(vh * (3 / 4));
+      if (targetWidth < vw) {
+        sx = Math.round((vw - targetWidth) / 2);
+        sw = targetWidth;
+      }
+    }
+
     const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = sw;
+    canvas.height = sh;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.drawImage(video, 0, 0, w, h);
-      const rawUrl = canvas.toDataURL("image/jpeg", 0.9);
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
+      const rawUrl = canvas.toDataURL("image/jpeg", 0.92);
       const img = await loadImageElement(rawUrl);
-      const resized = resizeImageToDataUrl(img, 960, 720, 0.84);
+      const resized = resizeImageToDataUrl(img, 960, 960, 0.85);
       stopCamera();
       setSelfieImageUrl(resized);
       if (ktpImageUrl) {
@@ -339,7 +439,7 @@ export default function KtpFaceVerifier({
         r.readAsDataURL(file);
       });
       const img = await loadImageElement(readerUrl);
-      const resized = resizeImageToDataUrl(img, 960, 720, 0.84);
+      const resized = resizeImageToDataUrl(img, 960, 960, 0.85);
       setSelfieImageUrl(resized);
       if (ktpImageUrl) {
         await runFaceComparison(ktpImageUrl, resized);
@@ -507,19 +607,19 @@ export default function KtpFaceVerifier({
     <div
       id="booking-field-ktpVerification"
       tabIndex={-1}
-      className={`space-y-4 rounded-2xl border p-4 transition-colors ${
+      className={`space-y-4 rounded-2xl border p-3 sm:p-4 transition-colors ${
         hasError
           ? "border-rose-500 bg-rose-50/70 dark:bg-rose-950/25"
           : "border-[#d4af37]/30 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-950/60"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#9e7812] dark:text-amber-300 shrink-0">
             <ScanFace className="h-5 w-5" />
           </div>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
+          <div className="min-w-0">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300 leading-snug">
               Verifikasi KTP &amp; Pencocokan Wajah (AI Face Match) *
             </h4>
             <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
@@ -537,16 +637,16 @@ export default function KtpFaceVerifier({
       </div>
 
       {/* STEP 1 & STEP 2 GRID */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2">
         {/* STEP 1: UPLOAD KTP (IMAGE OR PDF) */}
-        <div className="rounded-xl soft-subcard p-3.5 space-y-3 flex flex-col justify-between">
+        <div className="rounded-xl soft-subcard p-3 sm:p-3.5 space-y-3 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-xs font-bold text-zinc-900 dark:text-white">
                 Tahap 1: Upload Foto / PDF KTP *
               </span>
               {ktpImageUrl && (
-                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
                   ✓ Terunggah
                 </span>
               )}
@@ -557,13 +657,13 @@ export default function KtpFaceVerifier({
           </div>
 
           {loadingKtp ? (
-            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/50 text-xs text-zinc-500 gap-2">
+            <div className="flex flex-col items-center justify-center h-40 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/50 text-xs text-zinc-500 gap-2">
               <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
               <span>Memproses dokumen KTP...</span>
             </div>
           ) : ktpImageUrl ? (
             <div className="space-y-2">
-              <div className="relative h-32 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-900">
+              <div className="relative h-40 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-100 dark:bg-zinc-900">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ktpImageUrl}
@@ -579,7 +679,7 @@ export default function KtpFaceVerifier({
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/40 p-3 text-center">
+            <div className="flex flex-col items-center justify-center h-40 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/40 p-3 text-center">
               <FileText className="h-6 w-6 text-[#b88e19] dark:text-amber-400 mb-1.5" />
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Belum ada file KTP
@@ -587,7 +687,7 @@ export default function KtpFaceVerifier({
             </div>
           )}
 
-          <label className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/15 px-3 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer transition-colors">
+          <label className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/15 px-3 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer transition-colors">
             <Upload className="h-3.5 w-3.5 shrink-0" />
             <span>{ktpImageUrl ? "Ganti File KTP" : "Pilih File KTP (Gambar / PDF)"}</span>
             <input
@@ -601,7 +701,7 @@ export default function KtpFaceVerifier({
 
         {/* STEP 2: SELFIE WITH KTP (LOCKED UNTIL KTP IS UPLOADED) */}
         <div
-          className={`rounded-xl soft-subcard p-3.5 space-y-3 flex flex-col justify-between transition-opacity ${
+          className={`rounded-xl soft-subcard p-3 sm:p-3.5 space-y-3 flex flex-col justify-between transition-opacity ${
             !ktpImageUrl ? "opacity-55 pointer-events-none" : ""
           }`}
         >
@@ -611,7 +711,7 @@ export default function KtpFaceVerifier({
                 Tahap 2: Foto Diri + Pegang KTP *
               </span>
               {selfieImageUrl && (
-                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
                   ✓ Tersimpan
                 </span>
               )}
@@ -623,35 +723,8 @@ export default function KtpFaceVerifier({
             </p>
           </div>
 
-          {cameraOpen ? (
-            <div className="space-y-2">
-              <div className="relative h-36 w-full overflow-hidden rounded-xl border border-[#d4af37] bg-black">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  className="h-full w-full object-cover scale-x-[-1]"
-                />
-                <button
-                  type="button"
-                  onClick={stopCamera}
-                  className="absolute top-2 right-2 rounded-lg bg-black/70 p-1 text-white hover:bg-black"
-                  title="Tutup Kamera"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={captureFromCamera}
-                className="gold-button w-full h-9 rounded-xl text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Camera className="h-3.5 w-3.5" />
-                Ambil Foto Sekarang
-              </button>
-            </div>
-          ) : selfieImageUrl ? (
-            <div className="relative h-32 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-900">
+          {selfieImageUrl ? (
+            <div className="relative h-40 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-100 dark:bg-zinc-900">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={selfieImageUrl}
@@ -660,7 +733,7 @@ export default function KtpFaceVerifier({
               />
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/40 p-3 text-center">
+            <div className="flex flex-col items-center justify-center h-40 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/40 p-3 text-center">
               <Camera className="h-6 w-6 text-[#b88e19] dark:text-amber-400 mb-1.5" />
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Belum ada foto selfie dengan KTP
@@ -668,33 +741,116 @@ export default function KtpFaceVerifier({
             </div>
           )}
 
-          {!cameraOpen && (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={!ktpImageUrl}
-                onClick={startCamera}
-                className="gold-button inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-2.5 text-[11px] cursor-pointer disabled:opacity-50"
-              >
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={!ktpImageUrl || cameraStarting}
+              onClick={startCamera}
+              className="gold-button inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs cursor-pointer disabled:opacity-50"
+            >
+              {cameraStarting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+              ) : (
                 <Camera className="h-3.5 w-3.5 shrink-0" />
-                <span>Buka Kamera</span>
-              </button>
+              )}
+              <span>{selfieImageUrl ? "Foto Ulang" : "Buka Kamera"}</span>
+            </button>
 
-              <label className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/15 px-2.5 text-[11px] font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer transition-colors">
-                <Upload className="h-3.5 w-3.5 shrink-0" />
-                <span>Upload Selfie</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={!ktpImageUrl}
-                  onChange={handleSelfieFileUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          )}
+            <label className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/15 px-2.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/25 cursor-pointer transition-colors">
+              <Upload className="h-3.5 w-3.5 shrink-0" />
+              <span>Upload Selfie</span>
+              <input
+                type="file"
+                accept="image/*"
+                disabled={!ktpImageUrl}
+                onChange={handleSelfieFileUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
         </div>
       </div>
+
+      {/* FULL-SCREEN PORTRAIT MOBILE / CENTERED DESKTOP CAMERA VIEWFINDER (PORTAL TO BODY) */}
+      {cameraOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="animate-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 sm:bg-black/85 sm:backdrop-blur-md sm:p-4">
+            <div className="animate-modal-in relative flex h-[100dvh] w-full flex-col bg-black sm:h-auto sm:max-w-md sm:overflow-hidden sm:rounded-3xl sm:border sm:border-[#d4af37]/45 sm:shadow-2xl">
+              {/* Top Bar */}
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-zinc-950/90 px-4 py-3 text-white shrink-0">
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#f3d37a]">
+                    Kamera Selfie + KTP
+                  </p>
+                  <p className="text-[11px] text-zinc-400 truncate">
+                    Posisikan wajah &amp; KTP di dalam bingkai
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={toggleCameraFacing}
+                    disabled={cameraStarting}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 cursor-pointer transition-colors"
+                    title="Putar Kamera Depan/Belakang"
+                    aria-label="Putar Kamera"
+                  >
+                    <SwitchCamera className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={stopCamera}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-rose-500/80 cursor-pointer transition-colors"
+                    title="Tutup Kamera"
+                    aria-label="Tutup Kamera"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Portrait Camera Feed Area */}
+              <div className="relative flex-1 w-full overflow-hidden bg-black sm:flex-none sm:aspect-[3/4]">
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  autoPlay
+                  className={`h-full w-full object-cover ${
+                    cameraFacing === "user" ? "scale-x-[-1]" : ""
+                  }`}
+                />
+
+                {/* Subtle Face + KTP Alignment Guide Overlay */}
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 px-6">
+                  <div className="h-48 w-36 sm:h-52 sm:w-40 rounded-full border-2 border-dashed border-[#f3d37a]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]" />
+                  <div className="h-24 w-44 sm:h-28 sm:w-48 rounded-xl border-2 border-dashed border-white/75 flex items-center justify-center bg-black/15">
+                    <span className="rounded-md bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white/95">
+                      Pegang KTP di sini
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Shutter Bar */}
+              <div className="border-t border-white/10 bg-zinc-950/95 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={captureFromCamera}
+                  className="gold-button w-full h-12 rounded-2xl text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                >
+                  <Camera className="h-5 w-5" />
+                  <span>Ambil Foto Sekarang</span>
+                </button>
+                <p className="text-[11px] text-zinc-400 text-center">
+                  Pastikan ruangan cukup terang &amp; wajah menghadap lurus ke kamera
+                </p>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {cameraError && (
         <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
