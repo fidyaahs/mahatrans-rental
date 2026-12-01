@@ -715,8 +715,8 @@ export default function AdminDashboard({
     <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* PERMANENT FIXED LEFT SIDEBAR (DESKTOP) */}
       <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-60 xl:w-64 border-r border-[#d4af37]/20 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f]">
-        {/* Brand Logo Header */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#d4af37]/15 dark:border-zinc-800/80">
+        {/* Brand Logo Header — exact h-[68px] to align seamlessly with right top bar */}
+        <div className="h-[68px] shrink-0 flex items-center gap-3 px-5 border-b border-[#d4af37]/20 dark:border-zinc-800">
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900 shadow-sm">
             <Image
               src="/images/logo-m4h4.jpg"
@@ -795,9 +795,9 @@ export default function AdminDashboard({
 
       {/* RIGHT WORKSPACE WRAPPER */}
       <div className="lg:pl-60 xl:pl-64 flex flex-col min-h-screen">
-        {/* Top Header Bar */}
-        <header className="sticky top-0 z-20 border-b border-[#d4af37]/20 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 lg:px-8">
+        {/* Top Header Bar — exact h-[68px] to merge border seamlessly with sidebar */}
+        <header className="sticky top-0 z-20 h-[68px] flex items-center border-b border-[#d4af37]/20 dark:border-zinc-800 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-3.5 sm:px-6 lg:px-8">
             {/* Mobile / Tablet Brand Logo */}
             <div className="flex lg:hidden items-center gap-2.5 min-w-0">
               <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
