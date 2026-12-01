@@ -672,179 +672,264 @@ export default function AdminDashboard({
   const navTabs = [
     {
       id: "bookings" as const,
-      label: `Pesanan (${bookings.length})`,
+      label: "Pesanan",
       shortLabel: "Pesanan",
+      badge: bookings.length,
+      title: "Manajemen Pesanan",
+      subtitle: "Kelola booking masuk, verifikasi KTP, & ekspor rekap bulanan",
       icon: ClipboardList,
     },
     {
       id: "calendar" as const,
       label: "Kalender Jadwal",
       shortLabel: "Kalender",
+      badge: null as number | null,
+      title: "Kalender Jadwal Sewa",
+      subtitle: "Pantau ketersediaan unit mobil pada setiap tanggal",
       icon: CalendarDays,
     },
     {
       id: "cars" as const,
-      label: `Armada (${cars.length})`,
+      label: "Armada Mobil",
       shortLabel: "Armada",
+      badge: cars.length,
+      title: "Daftar Armada Mobil",
+      subtitle: "Atur unit mobil, harga sewa harian, foto, & status ketersediaan",
       icon: CarIcon,
     },
     {
       id: "settings" as const,
       label: "Pengaturan",
       shortLabel: "Pengaturan",
+      badge: null as number | null,
+      title: "Pengaturan Rental",
+      subtitle: "Kelola nomor WhatsApp admin, rekening pembayaran, & tarif sopir",
       icon: Settings,
     },
   ];
 
+  const activeTabInfo =
+    navTabs.find((t) => t.id === activeTab) || navTabs[0];
+
   return (
     <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
-      {/* Clean Top Header Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
-              <Image
-                src="/images/logo-m4h4.jpg"
-                alt="M4H4 Trans"
-                fill
-                sizes="36px"
-                className="object-cover"
-              />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
-                M4H4 TRANS
-              </h1>
-              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
-                Panel Admin
-              </p>
-            </div>
+      {/* PERMANENT FIXED LEFT SIDEBAR (DESKTOP) */}
+      <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-60 xl:w-64 border-r border-[#d4af37]/20 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f]">
+        {/* Brand Logo Header */}
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#d4af37]/15 dark:border-zinc-800/80">
+          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900 shadow-sm">
+            <Image
+              src="/images/logo-m4h4.jpg"
+              alt="M4H4 Trans"
+              fill
+              sizes="40px"
+              className="object-cover"
+            />
           </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
-              title="Ganti Tema"
-            >
-              {theme === "dark" ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-[#f3d37a] shrink-0" />
-                  <span className="hidden sm:inline">Terang</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-[#9e7812] shrink-0" />
-                  <span className="hidden sm:inline">Gelap</span>
-                </>
-              )}
-            </button>
-            <Link
-              href="/"
-              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-transparent px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
-            >
-              <span className="sm:hidden">Web</span>
-              <span className="hidden sm:inline">Lihat Website</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-400/40 bg-rose-500/10 px-2.5 sm:px-3 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5 shrink-0" />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {toast && (
-        <div className="fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
-          <CheckCircle2 className="h-4 w-4" />
-          {toast}
-        </div>
-      )}
-
-      <main className="mx-auto max-w-7xl px-3.5 pt-4 pb-24 sm:pt-5 md:pb-8 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
-        {/* Compact KPI Strip */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
-                Total Pesanan
-              </p>
-              <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white">
-                {bookings.length}
-              </p>
-            </div>
-            <span className="rounded-xl bg-[#d4af37]/15 p-2 sm:p-2.5 text-[#9e7812] dark:text-amber-300 shrink-0">
-              <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5" />
-            </span>
-          </div>
-
-          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
-                Menunggu
-              </p>
-              <p className="mt-0.5 text-xl sm:text-2xl font-extrabold gold-gradient-text">
-                {pendingCount}
-              </p>
-            </div>
-            <span className="rounded-xl bg-amber-500/15 p-2 sm:p-2.5 text-amber-600 dark:text-amber-300 shrink-0">
-              <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
-            </span>
-          </div>
-
-          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
-                Sedang Disewa
-              </p>
-              <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                {ongoingCount}
-              </p>
-            </div>
-            <span className="rounded-xl bg-emerald-500/15 p-2 sm:p-2.5 text-emerald-600 dark:text-emerald-400 shrink-0">
-              <CarIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-            </span>
-          </div>
-
-          <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
-                Pendapatan ({recapPeriodLabel})
-              </p>
-              <p className="mt-0.5 text-base sm:text-xl font-extrabold gold-gradient-text truncate">
-                {formatRupiah(recapRevenue)}
-              </p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="font-[var(--font-outfit)] text-base font-extrabold gold-gradient-text leading-tight truncate">
+              M4H4 TRANS
+            </h1>
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">
+              Panel Admin
+            </p>
           </div>
         </div>
 
-        {/* Desktop & Tablet Navigation Tabs (Positioned Below KPI Cards) */}
-        <nav className="hidden md:inline-flex items-center gap-1 rounded-2xl border border-[#d4af37]/25 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 p-1.5">
+        {/* Navigation Links */}
+        <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto no-scrollbar">
+          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+            Menu Utama
+          </p>
           {navTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
               <button
-                key={tab.id}
+                key={`side-nav-${tab.id}`}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all cursor-pointer ${
                   active
                     ? "gold-button shadow-sm"
-                    : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-zinc-800/70"
+                    : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{tab.label}</span>
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                </span>
+                {tab.badge !== null && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${
+                      active
+                        ? "bg-black/15 text-zinc-950"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
+
+        {/* Sidebar Footer: Admin Profile & Quick Exit */}
+        <div className="border-t border-[#d4af37]/15 dark:border-zinc-800/80 p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2.5 rounded-xl soft-subcard px-3 py-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 text-xs font-extrabold text-[#9e7812] dark:text-amber-300">
+              {admin.name.slice(0, 1).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                {admin.name}
+              </p>
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                @{admin.username}
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* RIGHT WORKSPACE WRAPPER */}
+      <div className="lg:pl-60 xl:pl-64 flex flex-col min-h-screen">
+        {/* Top Header Bar */}
+        <header className="sticky top-0 z-20 border-b border-[#d4af37]/20 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 lg:px-8">
+            {/* Mobile / Tablet Brand Logo */}
+            <div className="flex lg:hidden items-center gap-2.5 min-w-0">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
+                <Image
+                  src="/images/logo-m4h4.jpg"
+                  alt="M4H4 Trans"
+                  fill
+                  sizes="36px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
+                  M4H4 TRANS
+                </h1>
+                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                  Panel Admin
+                </p>
+              </div>
+            </div>
+
+            {/* Desktop Contextual Page Title */}
+            <div className="hidden lg:block min-w-0">
+              <h2 className="font-[var(--font-outfit)] text-base font-extrabold text-zinc-900 dark:text-white leading-tight truncate">
+                {activeTabInfo.title}
+              </h2>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                {activeTabInfo.subtitle}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+                title="Ganti Tema"
+              >
+                {theme === "dark" ? (
+                  <>
+                    <Sun className="h-3.5 w-3.5 text-[#f3d37a] shrink-0" />
+                    <span className="hidden sm:inline">Terang</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-3.5 w-3.5 text-[#9e7812] shrink-0" />
+                    <span className="hidden sm:inline">Gelap</span>
+                  </>
+                )}
+              </button>
+              <Link
+                href="/"
+                className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-transparent px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
+              >
+                <span className="sm:hidden">Web</span>
+                <span className="hidden sm:inline">Lihat Website</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-400/40 bg-rose-500/10 px-2.5 sm:px-3 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {toast && (
+          <div className="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
+            <CheckCircle2 className="h-4 w-4" />
+            {toast}
+          </div>
+        )}
+
+        <main className="flex-1 mx-auto w-full max-w-7xl px-3.5 pt-4 pb-24 sm:pt-5 lg:pb-8 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
+          {/* Compact KPI Strip */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+            <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
+                  Total Pesanan
+                </p>
+                <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white">
+                  {bookings.length}
+                </p>
+              </div>
+              <span className="rounded-xl bg-[#d4af37]/15 p-2 sm:p-2.5 text-[#9e7812] dark:text-amber-300 shrink-0">
+                <ClipboardList className="h-4 w-4 sm:h-5 sm:w-5" />
+              </span>
+            </div>
+
+            <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
+                  Menunggu
+                </p>
+                <p className="mt-0.5 text-xl sm:text-2xl font-extrabold gold-gradient-text">
+                  {pendingCount}
+                </p>
+              </div>
+              <span className="rounded-xl bg-amber-500/15 p-2 sm:p-2.5 text-amber-600 dark:text-amber-300 shrink-0">
+                <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
+              </span>
+            </div>
+
+            <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
+                  Sedang Disewa
+                </p>
+                <p className="mt-0.5 text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {ongoingCount}
+                </p>
+              </div>
+              <span className="rounded-xl bg-emerald-500/15 p-2 sm:p-2.5 text-emerald-600 dark:text-emerald-400 shrink-0">
+                <CarIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+              </span>
+            </div>
+
+            <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
+                  Pendapatan ({recapPeriodLabel})
+                </p>
+                <p className="mt-0.5 text-base sm:text-xl font-extrabold gold-gradient-text truncate">
+                  {formatRupiah(recapRevenue)}
+                </p>
+              </div>
+            </div>
+          </div>
 
         {loadingData ? (
           <div className="flex items-center justify-center py-20 text-zinc-500 dark:text-zinc-400 gap-2">
@@ -1820,7 +1905,8 @@ export default function AdminDashboard({
             </form>
           )
         )}
-      </main>
+        </main>
+      </div>
 
       {/* BOOKING FULL DETAIL, TIME EDIT, & KTP/SELFIE MODAL */}
       {detailBooking && (
@@ -2381,8 +2467,8 @@ export default function AdminDashboard({
         </div>
       )}
 
-      {/* Mobile Fixed Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#d4af37]/25 dark:border-zinc-800 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      {/* Mobile & Tablet Fixed Bottom Navigation Bar */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#d4af37]/25 dark:border-zinc-800 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <div className="grid grid-cols-4 gap-1">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
