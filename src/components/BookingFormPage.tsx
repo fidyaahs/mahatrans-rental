@@ -349,7 +349,7 @@ export default function BookingFormPage({
     if (fieldErrors[field]) {
       return `${base} border-rose-500 bg-rose-50 text-rose-950 placeholder:text-rose-400 focus:border-rose-600 dark:bg-rose-950/35 dark:text-rose-100 dark:placeholder:text-rose-300/60 ${extra}`;
     }
-    return `${base} border-[#d4af37]/30 bg-[#faf8f3] text-zinc-900 placeholder:text-zinc-400 focus:border-[#d4af37] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-amber-400 ${extra}`;
+    return `${base} border-[#d4af37]/30 bg-white text-zinc-900 placeholder:text-zinc-400 focus:border-[#d4af37] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-amber-400 ${extra}`;
   }
 
   return (
@@ -359,7 +359,7 @@ export default function BookingFormPage({
         <div className="mb-6">
           <Link
             href="/#armada"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 px-4 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 px-4 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] transition-all"
           >
             <ArrowLeft className="h-4 w-4" />
             Kembali ke Daftar Armada
@@ -394,7 +394,7 @@ export default function BookingFormPage({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/45 bg-[#faf8f3] dark:bg-zinc-900 px-4 py-2.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/20 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/45 bg-white dark:bg-zinc-900 px-4 py-2.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300 hover:bg-[#d4af37]/20 cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -496,7 +496,7 @@ export default function BookingFormPage({
               </a>
               <Link
                 href={`/cek-pesanan?code=${createdBooking.bookingCode}`}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-5 py-3.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37]"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 py-3.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37]"
               >
                 Lihat Status Pesanan
               </Link>
@@ -616,13 +616,13 @@ export default function BookingFormPage({
                             setPickupTime(e.target.value);
                             setReturnTime(e.target.value);
                           }}
-                          className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-sm font-medium text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                          className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-white dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-sm font-medium text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                         >
                           {TIME_SLOTS.map((t) => (
                             <option
                               key={`pick-${t}`}
                               value={t}
-                              className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                             >
                               {t} WIB
                             </option>
@@ -641,13 +641,13 @@ export default function BookingFormPage({
                         <select
                           value={returnTime}
                           onChange={(e) => setReturnTime(e.target.value)}
-                          className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-sm font-medium text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                          className="w-full appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-white dark:bg-zinc-950 pl-10 pr-10 py-2.5 text-sm font-medium text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                         >
                           {TIME_SLOTS.map((t) => (
                             <option
                               key={`ret-${t}`}
                               value={t}
-                              className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                              className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                             >
                               {t} WIB
                             </option>
@@ -666,7 +666,7 @@ export default function BookingFormPage({
                       className={`flex items-center justify-center gap-2.5 rounded-xl border px-3 py-3.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                         !withDriver
                           ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300 shadow-sm"
-                          : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
+                          : "border-[#d4af37]/25 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
                       }`}
                     >
                       <CarIcon className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
@@ -678,7 +678,7 @@ export default function BookingFormPage({
                       className={`flex items-center justify-center gap-2.5 rounded-xl border px-3 py-3.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                         withDriver
                           ? "border-[#d4af37] bg-[#d4af37]/20 text-zinc-900 dark:text-amber-300 shadow-sm"
-                          : "border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
+                          : "border-[#d4af37]/25 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:border-[#d4af37]/50"
                       }`}
                     >
                       <UserCheck className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
@@ -891,7 +891,7 @@ export default function BookingFormPage({
                       placeholder="Rute tujuan, permintaan khusus, dll..."
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-[#d4af37] dark:focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-[#d4af37] dark:focus:border-amber-400 focus:outline-none"
                     />
                   </div>
 

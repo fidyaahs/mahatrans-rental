@@ -575,12 +575,12 @@ export default function AdminDashboard({
   for (let d = 1; d <= daysInCalMonth; d++) calendarCells.push(d);
 
   const fieldInputCls =
-    "w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none";
+    "w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none";
 
   // LOGIN SCREEN
   if (!admin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f3f1ec] dark:bg-[#09090b] p-4 transition-colors">
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#09090b] p-4 transition-colors">
         <div className="animate-fade-up luxury-card w-full max-w-md rounded-2xl p-8 space-y-6">
           <div className="flex flex-col items-center text-center">
             <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-zinc-900 mb-3">
@@ -670,9 +670,9 @@ export default function AdminDashboard({
     .reduce((acc, b) => acc + b.totalPrice, 0);
 
   return (
-    <div className="min-h-screen bg-[#f3f1ec] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
+    <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Unified Top Bar with Integrated Navigation Tabs */}
-      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-[#f3f1ec]/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6 min-w-0">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -696,7 +696,7 @@ export default function AdminDashboard({
             </div>
 
             {/* Desktop Integrated Nav Tabs */}
-            <nav className="hidden lg:flex items-center gap-1 rounded-xl border border-[#d4af37]/20 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-900/70 p-1">
+            <nav className="hidden lg:flex items-center gap-1 rounded-xl border border-[#d4af37]/20 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 p-1">
               {[
                 {
                   id: "bookings" as const,
@@ -744,7 +744,7 @@ export default function AdminDashboard({
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
               title="Ganti Tema"
             >
               {theme === "dark" ? (
@@ -761,7 +761,7 @@ export default function AdminDashboard({
             </button>
             <Link
               href="/"
-              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-transparent px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-transparent px-2.5 sm:px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
             >
               <span className="sm:hidden">Web</span>
               <span className="hidden sm:inline">Lihat Website</span>
@@ -811,7 +811,7 @@ export default function AdminDashboard({
                 className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold transition-all cursor-pointer ${
                   active
                     ? "gold-button shadow-sm"
-                    : "border border-[#d4af37]/20 dark:border-zinc-800 bg-[#ebe7dd]/60 dark:bg-zinc-900/60 text-zinc-700 dark:text-zinc-300"
+                    : "border border-[#d4af37]/20 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-zinc-700 dark:text-zinc-300"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -823,7 +823,7 @@ export default function AdminDashboard({
       </header>
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-[#faf8f3] dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
           <CheckCircle2 className="h-4 w-4" />
           {toast}
         </div>
@@ -904,7 +904,7 @@ export default function AdminDashboard({
                   placeholder="Cari nama penyewa, kode booking, no. WA, atau mobil..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-9 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-9 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
+                  className="w-full h-9 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-white dark:bg-zinc-950 pl-10 pr-9 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -924,11 +924,11 @@ export default function AdminDashboard({
                   <select
                     value={recapMonth}
                     onChange={(e) => setRecapMonth(e.target.value)}
-                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     <option
                       value="ALL"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Semua Bulan
                     </option>
@@ -936,7 +936,7 @@ export default function AdminDashboard({
                       <option
                         key={mName}
                         value={String(idx)}
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                       >
                         {mName}
                       </option>
@@ -949,11 +949,11 @@ export default function AdminDashboard({
                   <select
                     value={recapYear}
                     onChange={(e) => setRecapYear(e.target.value)}
-                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="h-9 appearance-none rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 text-xs font-semibold text-zinc-800 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     <option
                       value="ALL"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Semua Tahun
                     </option>
@@ -961,7 +961,7 @@ export default function AdminDashboard({
                       <option
                         key={yr}
                         value={yr}
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                       >
                         {yr}
                       </option>
@@ -978,7 +978,7 @@ export default function AdminDashboard({
                       setRecapMonth("ALL");
                       setStatusFilter("ALL");
                     }}
-                    className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
+                    className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#d4af37]/35 bg-zinc-50 dark:bg-zinc-900 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
                     title="Reset Filter"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
@@ -1017,7 +1017,7 @@ export default function AdminDashboard({
             </div>
 
             {/* 2. Integrated Status Filter Tabs Strip */}
-            <div className="px-4 py-2.5 bg-[#ebe7dd]/45 dark:bg-zinc-950/60 border-b border-[#d4af37]/15 dark:border-zinc-800/80 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+            <div className="px-4 py-2.5 bg-zinc-50/80 dark:bg-zinc-950/60 border-b border-[#d4af37]/15 dark:border-zinc-800/80 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-1.5 shrink-0">
                 {[
                   "ALL",
@@ -1091,7 +1091,7 @@ export default function AdminDashboard({
                         return (
                           <tr
                             key={b.id}
-                            className="hover:bg-[#ebe7dd]/35 dark:hover:bg-zinc-900/40 transition-colors"
+                            className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
                           >
                             {/* Col 1: Code & Customer */}
                             <td className="py-3.5 pl-5 pr-3 align-middle">
@@ -1149,31 +1149,31 @@ export default function AdminDashboard({
                                 >
                                   <option
                                     value="PENDING"
-                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                                   >
                                     Menunggu Konfirmasi
                                   </option>
                                   <option
                                     value="CONFIRMED"
-                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                                   >
                                     Dikonfirmasi
                                   </option>
                                   <option
                                     value="ONGOING"
-                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                                   >
                                     Sedang Disewa
                                   </option>
                                   <option
                                     value="COMPLETED"
-                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                                   >
                                     Selesai
                                   </option>
                                   <option
                                     value="CANCELLED"
-                                    className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                    className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                                   >
                                     Dibatalkan
                                   </option>
@@ -1282,31 +1282,31 @@ export default function AdminDashboard({
                             >
                               <option
                                 value="PENDING"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                               >
                                 Menunggu Konfirmasi
                               </option>
                               <option
                                 value="CONFIRMED"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                               >
                                 Dikonfirmasi
                               </option>
                               <option
                                 value="ONGOING"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                               >
                                 Sedang Disewa
                               </option>
                               <option
                                 value="COMPLETED"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                               >
                                 Selesai
                               </option>
                               <option
                                 value="CANCELLED"
-                                className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                                className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                               >
                                 Dibatalkan
                               </option>
@@ -1361,7 +1361,7 @@ export default function AdminDashboard({
                       setCalMonth(now.getMonth());
                       setSelectedCalDate(toDateOnlyStr(now));
                     }}
-                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-transparent px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-transparent px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                   >
                     Hari Ini
                   </button>
@@ -1375,7 +1375,7 @@ export default function AdminDashboard({
                         setCalMonth((m) => m - 1);
                       }
                     }}
-                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-transparent p-1.5 text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-transparent p-1.5 text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                     aria-label="Bulan sebelumnya"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1390,7 +1390,7 @@ export default function AdminDashboard({
                         setCalMonth((m) => m + 1);
                       }
                     }}
-                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-transparent p-1.5 text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+                    className="rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-transparent p-1.5 text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                     aria-label="Bulan berikutnya"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -1668,7 +1668,7 @@ export default function AdminDashboard({
                       <button
                         type="button"
                         onClick={() => openEditCar(car)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-zinc-900 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                         Edit
@@ -1847,7 +1847,7 @@ export default function AdminDashboard({
       {/* BOOKING FULL DETAIL, TIME EDIT, & KTP/SELFIE MODAL */}
       {detailBooking && (
         <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-5 shadow-2xl">
+          <div className="animate-modal-in relative my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-6 space-y-5 shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3.5">
               <div>
                 <div className="flex items-center gap-2">
@@ -1938,35 +1938,35 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       handleStatusChange(detailBooking, e.target.value)
                     }
-                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     <option
                       value="PENDING"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Menunggu Konfirmasi
                     </option>
                     <option
                       value="CONFIRMED"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Dikonfirmasi
                     </option>
                     <option
                       value="ONGOING"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Sedang Disewa
                     </option>
                     <option
                       value="COMPLETED"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Selesai
                     </option>
                     <option
                       value="CANCELLED"
-                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                     >
                       Dibatalkan
                     </option>
@@ -1989,13 +1989,13 @@ export default function AdminDashboard({
                         e.target.value
                       )
                     }
-                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     {TIME_SLOTS.map((t) => (
                       <option
                         key={`mod-p-${t}`}
                         value={t}
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                       >
                         {t} WIB
                       </option>
@@ -2019,13 +2019,13 @@ export default function AdminDashboard({
                         e.target.value
                       )
                     }
-                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
+                    className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     {TIME_SLOTS.map((t) => (
                       <option
                         key={`mod-r-${t}`}
                         value={t}
-                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                        className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white"
                       >
                         {t} WIB
                       </option>
@@ -2055,7 +2055,7 @@ export default function AdminDashboard({
                   <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                     1. Foto / Dokumen KTP
                   </p>
-                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/70 dark:bg-zinc-950">
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-50 dark:bg-zinc-950">
                     {detailBooking.ktpImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -2075,7 +2075,7 @@ export default function AdminDashboard({
                   <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                     2. Foto Selfie Memegang KTP
                   </p>
-                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/70 dark:bg-zinc-950">
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-50 dark:bg-zinc-950">
                     {detailBooking.selfieKtpImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -2120,7 +2120,7 @@ export default function AdminDashboard({
       {/* POP-UP MODAL WHEN STATUS IS UPDATED */}
       {statusPopup && (
         <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -2161,7 +2161,7 @@ export default function AdminDashboard({
       {/* ADD / EDIT CAR MODAL */}
       {showCarForm && (
         <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="animate-modal-in relative my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-[#f6f4ee] dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
+          <div className="animate-modal-in relative my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
               <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                 {carForm.id ? "Edit Data Mobil" : "Tambah Mobil Baru"}
@@ -2386,7 +2386,7 @@ export default function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => setShowCarForm(false)}
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-zinc-900 px-5 text-xs font-bold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 text-xs font-bold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer"
                 >
                   Batal
                 </button>

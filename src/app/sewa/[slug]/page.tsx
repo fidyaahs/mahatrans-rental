@@ -39,7 +39,7 @@ export default async function SewaUnitPage(props: {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f3f1ec] dark:bg-[#09090b] transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#09090b] transition-colors">
       <Navbar />
       <BookingFormPage
         car={car}

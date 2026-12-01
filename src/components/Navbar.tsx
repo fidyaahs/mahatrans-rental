@@ -11,7 +11,7 @@ export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#d4af37]/20 bg-[#f3f1ec]/85 dark:bg-[#09090b]/85 backdrop-blur-xl transition-colors">
+    <header className="sticky top-0 z-40 border-b border-[#d4af37]/20 bg-white/85 dark:bg-[#09090b]/85 backdrop-blur-xl transition-colors">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
           <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900 shadow-md shadow-[#d4af37]/10">
@@ -68,7 +68,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/80 px-4 text-sm font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300 transition-all cursor-pointer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/80 px-4 text-sm font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300 transition-all cursor-pointer"
             title={theme === "dark" ? "Ganti ke Tema Terang" : "Ganti ke Tema Gelap"}
           >
             {theme === "dark" ? (
@@ -96,7 +96,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300"
             aria-label="Ubah Tema"
           >
             {theme === "dark" ? (
@@ -108,7 +108,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-300"
             aria-label="Toggle Menu"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -118,7 +118,7 @@ export default function Navbar() {
 
       {/* Mobile Dropdown */}
       {open && (
-        <div className="animate-popover-in md:hidden border-t border-[#d4af37]/20 dark:border-zinc-800/80 bg-[#f3f1ec] dark:bg-[#0d0d10] px-4 py-4 space-y-2.5">
+        <div className="animate-popover-in md:hidden border-t border-[#d4af37]/20 dark:border-zinc-800/80 bg-white dark:bg-[#0d0d10] px-4 py-4 space-y-2.5">
           <Link
             href="/#armada"
             onClick={() => setOpen(false)}

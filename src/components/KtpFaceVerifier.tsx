@@ -510,7 +510,7 @@ export default function KtpFaceVerifier({
       className={`space-y-4 rounded-2xl border p-4 transition-colors ${
         hasError
           ? "border-rose-500 bg-rose-50/70 dark:bg-rose-950/25"
-          : "border-[#d4af37]/30 bg-[#ebe7dd]/45 dark:border-zinc-800 dark:bg-zinc-950/60"
+          : "border-[#d4af37]/30 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-950/60"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -557,7 +557,7 @@ export default function KtpFaceVerifier({
           </div>
 
           {loadingKtp ? (
-            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-[#faf8f3]/60 dark:bg-zinc-900/50 text-xs text-zinc-500 gap-2">
+            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/50 text-xs text-zinc-500 gap-2">
               <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
               <span>Memproses dokumen KTP...</span>
             </div>
@@ -579,7 +579,7 @@ export default function KtpFaceVerifier({
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-[#faf8f3]/50 dark:bg-zinc-900/40 p-3 text-center">
+            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/40 p-3 text-center">
               <FileText className="h-6 w-6 text-[#b88e19] dark:text-amber-400 mb-1.5" />
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Belum ada file KTP
@@ -660,7 +660,7 @@ export default function KtpFaceVerifier({
               />
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-[#faf8f3]/50 dark:bg-zinc-900/40 p-3 text-center">
+            <div className="flex flex-col items-center justify-center h-32 rounded-xl border border-dashed border-[#d4af37]/40 bg-white dark:bg-zinc-900/40 p-3 text-center">
               <Camera className="h-6 w-6 text-[#b88e19] dark:text-amber-400 mb-1.5" />
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Belum ada foto selfie dengan KTP
@@ -782,7 +782,7 @@ export default function KtpFaceVerifier({
                 <button
                   type="button"
                   onClick={() => runFaceComparison(ktpImageUrl, selfieImageUrl)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-[#faf8f3] dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Cek Ulang

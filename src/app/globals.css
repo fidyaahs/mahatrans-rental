@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  --background: #f3f1ec;
+  --background: #ffffff;
   --foreground: #18181b;
   --gold: #d4af37;
   --gold-light: #e7c666;
@@ -148,14 +148,9 @@ body {
   }
 
   .luxury-card {
-    background: linear-gradient(
-      180deg,
-      rgba(249, 247, 242, 0.86) 0%,
-      rgba(244, 241, 234, 0.94) 100%
-    );
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    box-shadow: 0 6px 24px -8px rgba(24, 24, 27, 0.04);
+    background: #ffffff;
+    border: 1px solid rgba(212, 175, 55, 0.24);
+    box-shadow: 0 8px 30px -12px rgba(24, 24, 27, 0.08), 0 1px 3px rgba(24, 24, 27, 0.04);
   }
 
   .dark .luxury-card {
@@ -164,13 +159,14 @@ body {
       rgba(24, 24, 27, 0.92) 0%,
       rgba(14, 14, 17, 0.96) 100%
     );
+    backdrop-filter: blur(12px);
     border: 1px solid rgba(212, 175, 55, 0.16);
     box-shadow: none;
   }
 
   .soft-subcard {
-    background-color: rgba(235, 231, 221, 0.55);
-    border: 1px solid rgba(212, 175, 55, 0.14);
+    background-color: #fafafa;
+    border: 1px solid rgba(228, 228, 231, 0.9);
   }
 
   .dark .soft-subcard {

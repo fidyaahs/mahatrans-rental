@@ -37,7 +37,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${jakarta.variable} ${outfit.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f3f1ec] text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100 selection:bg-[#d4af37]/30 selection:text-zinc-900 dark:selection:text-amber-200">
+      <body className="min-h-full flex flex-col bg-white text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100 selection:bg-[#d4af37]/30 selection:text-zinc-900 dark:selection:text-amber-200">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
