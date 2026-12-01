@@ -1145,7 +1145,7 @@ export default function AdminDashboard({
                                   onChange={(e) =>
                                     handleStatusChange(b, e.target.value)
                                   }
-                                  className={`w-full appearance-none rounded-xl border pl-3 pr-8 py-1.5 text-xs font-bold focus:outline-none cursor-pointer ${meta.colorClass}`}
+                                  className={`w-full appearance-none rounded-xl border pl-3 pr-8 py-1.5 text-xs font-bold focus:outline-none cursor-pointer transition-colors ${meta.selectColorClass}`}
                                 >
                                   <option
                                     value="PENDING"
@@ -1278,7 +1278,7 @@ export default function AdminDashboard({
                               onChange={(e) =>
                                 handleStatusChange(b, e.target.value)
                               }
-                              className={`w-full appearance-none rounded-xl border pl-3 pr-8 py-2 text-xs font-bold focus:outline-none ${meta.colorClass}`}
+                              className={`w-full appearance-none rounded-xl border pl-3 pr-8 py-2 text-xs font-bold focus:outline-none transition-colors ${meta.selectColorClass}`}
                             >
                               <option
                                 value="PENDING"
@@ -1940,11 +1940,36 @@ export default function AdminDashboard({
                     }
                     className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
-                    <option value="PENDING">Menunggu Konfirmasi</option>
-                    <option value="CONFIRMED">Dikonfirmasi</option>
-                    <option value="ONGOING">Sedang Disewa</option>
-                    <option value="COMPLETED">Selesai</option>
-                    <option value="CANCELLED">Dibatalkan</option>
+                    <option
+                      value="PENDING"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Menunggu Konfirmasi
+                    </option>
+                    <option
+                      value="CONFIRMED"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Dikonfirmasi
+                    </option>
+                    <option
+                      value="ONGOING"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Sedang Disewa
+                    </option>
+                    <option
+                      value="COMPLETED"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Selesai
+                    </option>
+                    <option
+                      value="CANCELLED"
+                      className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Dibatalkan
+                    </option>
                   </select>
                   <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
                 </div>
@@ -1967,7 +1992,11 @@ export default function AdminDashboard({
                     className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     {TIME_SLOTS.map((t) => (
-                      <option key={`mod-p-${t}`} value={t}>
+                      <option
+                        key={`mod-p-${t}`}
+                        value={t}
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      >
                         {t} WIB
                       </option>
                     ))}
@@ -1993,7 +2022,11 @@ export default function AdminDashboard({
                     className="w-full appearance-none rounded-lg border border-[#d4af37]/30 dark:border-zinc-700 bg-[#faf8f3] dark:bg-zinc-950 pl-3 pr-8 py-2 text-xs font-bold text-zinc-900 dark:text-white focus:border-[#d4af37] focus:outline-none cursor-pointer"
                   >
                     {TIME_SLOTS.map((t) => (
-                      <option key={`mod-r-${t}`} value={t}>
+                      <option
+                        key={`mod-r-${t}`}
+                        value={t}
+                        className="bg-[#faf8f3] text-zinc-900 dark:bg-zinc-900 dark:text-white"
+                      >
                         {t} WIB
                       </option>
                     ))}
@@ -2022,7 +2055,7 @@ export default function AdminDashboard({
                   <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                     1. Foto / Dokumen KTP
                   </p>
-                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/70 dark:bg-zinc-950">
                     {detailBooking.ktpImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -2042,7 +2075,7 @@ export default function AdminDashboard({
                   <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                     2. Foto Selfie Memegang KTP
                   </p>
-                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-950">
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#ebe7dd]/70 dark:bg-zinc-950">
                     {detailBooking.selfieKtpImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
