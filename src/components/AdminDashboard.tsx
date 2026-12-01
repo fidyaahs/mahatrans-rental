@@ -1810,7 +1810,7 @@ export default function AdminDashboard({
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="gold-button inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
+                  className="gold-button hidden sm:inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold cursor-pointer disabled:opacity-60 shrink-0 shadow-sm"
                 >
                   <Save className="h-4 w-4" />
                   {savingSettings ? "Menyimpan..." : "Simpan Pengaturan"}
