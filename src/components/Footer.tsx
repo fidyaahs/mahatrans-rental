@@ -14,7 +14,7 @@ export default function Footer({
   const cleanWa = whatsappNumber.replace(/\D/g, "");
 
   return (
-    <footer className="mt-auto border-t border-[#d4af37]/20 bg-[#eae6dc] dark:bg-[#060608] transition-colors">
+    <footer className="mt-auto border-t border-[#d4af37]/20 bg-zinc-50 dark:bg-[#060608] transition-colors">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-3">
           <div>

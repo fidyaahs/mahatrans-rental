@@ -58,7 +58,7 @@ export default async function HomePage() {
     cars.length > 0 ? Math.min(...cars.map((c) => c.pricePerDay)) : 300000;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f3f1ec] dark:bg-[#09090b] transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#09090b] transition-colors">
       <Navbar />
 
       <main className="flex-1">
@@ -101,7 +101,7 @@ export default async function HomePage() {
                   </Link>
                   <Link
                     href="/cek-pesanan"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/70 dark:bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300 transition-all"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300 transition-all"
                   >
                     <Search className="h-4 w-4" />
                     Cek Status Pesanan
@@ -199,7 +199,7 @@ export default async function HomePage() {
         {/* REQUIREMENTS SECTION */}
         <section
           id="syarat"
-          className="border-y border-[#d4af37]/20 bg-[#ece9e0]/70 dark:bg-[#0d0d11] py-20 sm:py-24 transition-colors"
+          className="border-y border-[#d4af37]/20 bg-zinc-50/70 dark:bg-[#0d0d11] py-20 sm:py-24 transition-colors"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">

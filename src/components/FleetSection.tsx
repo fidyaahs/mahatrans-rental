@@ -196,7 +196,7 @@ export default function FleetSection({
                 <button
                   type="button"
                   onClick={handleResetDateFilter}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-[#ebe7dd]/80 dark:bg-zinc-900 px-3.5 py-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-3.5 py-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37]"
                   title="Tampilkan semua unit"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -230,7 +230,7 @@ export default function FleetSection({
             <button
               type="button"
               onClick={handleResetDateFilter}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#f9f7f2] dark:bg-zinc-900 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/15"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/15"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Tampilkan Semua Unit
@@ -263,7 +263,7 @@ export default function FleetSection({
                 className={`whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   selectedCategory === cat
                     ? "gold-button shadow-sm"
-                    : "border border-[#d4af37]/25 dark:border-zinc-800 bg-[#ebe7dd]/70 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300"
+                    : "border border-[#d4af37]/25 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#8a6a10] dark:hover:text-amber-300"
                 }`}
               >
                 {cat}

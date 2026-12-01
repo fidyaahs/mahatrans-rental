@@ -119,7 +119,7 @@ export default function DatePickerInput({
         className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer ${
           hasError
             ? "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/35 dark:text-rose-100"
-            : "border-[#d4af37]/30 bg-[#faf8f3] text-zinc-900 hover:border-[#d4af37] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:hover:border-amber-400"
+            : "border-[#d4af37]/30 bg-white text-zinc-900 hover:border-[#d4af37] dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:hover:border-amber-400"
         }`}
       >
         <span className="flex items-center gap-2.5 truncate">
@@ -137,13 +137,13 @@ export default function DatePickerInput({
       </button>
 
       {open && (
-        <div className="animate-popover-in absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[#d4af37]/35 bg-[#faf8f3] p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80">
+        <div className="animate-popover-in absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-[#d4af37]/35 bg-white p-3.5 shadow-2xl dark:bg-[#121216] dark:shadow-black/80">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-3">
             <button
               type="button"
               onClick={prevMonth}
-              className="rounded-lg p-1.5 text-zinc-600 hover:bg-[#ebe7dd] dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
               aria-label="Bulan sebelumnya"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -154,7 +154,7 @@ export default function DatePickerInput({
             <button
               type="button"
               onClick={nextMonth}
-              className="rounded-lg p-1.5 text-zinc-600 hover:bg-[#ebe7dd] dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
               aria-label="Bulan berikutnya"
             >
               <ChevronRight className="h-4 w-4" />

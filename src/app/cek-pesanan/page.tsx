@@ -161,7 +161,7 @@ function CekPesananContent() {
                 placeholder="Masukkan Kode Booking..."
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-[#faf8f3] dark:bg-zinc-950 pl-10 pr-4 py-3 font-mono text-sm uppercase text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-[#d4af37] dark:focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-white dark:bg-zinc-950 pl-10 pr-4 py-3 font-mono text-sm uppercase text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:border-[#d4af37] dark:focus:border-amber-400 focus:outline-none"
               />
             </div>
             <button
@@ -298,7 +298,7 @@ function CekPesananContent() {
 
 export default function CekPesananPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#f3f1ec] dark:bg-[#09090b] transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#09090b] transition-colors">
       <Navbar />
       <Suspense
         fallback={
