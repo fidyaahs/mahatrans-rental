@@ -24,12 +24,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const initial: Theme = saved === "light" ? "light" : "dark";
     setThemeState(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
+    document.documentElement.style.colorScheme = initial;
   }, []);
 
   function setTheme(next: Theme) {
     setThemeState(next);
     localStorage.setItem("m4h4-theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.style.colorScheme = next;
   }
 
   function toggleTheme() {
