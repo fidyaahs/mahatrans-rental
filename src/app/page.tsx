@@ -66,8 +66,8 @@ export default async function HomePage() {
         <section className="relative overflow-hidden border-b border-[#d4af37]/20">
           <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[760px] rounded-full bg-[#d4af37]/15 dark:bg-amber-500/10 blur-[130px]" />
 
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8 relative">
-            <div className="grid gap-12 lg:grid-cols-12 items-center">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 relative">
+            <div className="grid gap-8 lg:gap-10 lg:grid-cols-12 items-center">
               <ScrollReveal className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-4 py-1.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300">
                   <Sparkles className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
@@ -199,10 +199,10 @@ export default async function HomePage() {
         {/* REQUIREMENTS SECTION */}
         <section
           id="syarat"
-          className="border-y border-[#d4af37]/20 bg-zinc-50/70 dark:bg-[#0d0d11] py-20 sm:py-24 transition-colors"
+          className="border-y border-[#d4af37]/20 bg-zinc-50/70 dark:bg-[#0d0d11] py-12 sm:py-16 transition-colors"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
+            <ScrollReveal className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#8a6a10] dark:text-amber-300">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                 Ketentuan Sewa
@@ -267,9 +267,9 @@ export default async function HomePage() {
         </section>
 
         {/* HOW TO BOOK SECTION */}
-        <section id="cara-sewa" className="py-20 sm:py-24">
+        <section id="cara-sewa" className="py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <ScrollReveal className="text-center max-w-2xl mx-auto mb-14">
+            <ScrollReveal className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
               <h2 className="font-[var(--font-outfit)] text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white">
                 Cara Booking di M4H4 Trans
               </h2>

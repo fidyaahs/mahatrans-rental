@@ -351,22 +351,20 @@ export default function BookingFormPage({
   }
 
   return (
-    <main className="flex-1 py-8 sm:py-12">
+    <main className="flex-1 py-5 sm:py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top Back Link */}
-        <div className="mb-6">
-          <Link
-            href="/#armada"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 px-4 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] transition-all"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Kembali ke Daftar Armada
-          </Link>
-        </div>
-
         {createdBooking ? (
           /* FULL-PAGE SUCCESS CONFIRMATION */
-          <div className="animate-fade-up mx-auto max-w-2xl luxury-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="mx-auto max-w-2xl space-y-4">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Kembali ke Beranda
+            </Link>
+
+            <div className="animate-fade-up luxury-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-5">
             <div className="flex flex-col items-center text-center py-2">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mb-3">
                 <CheckCircle2 className="h-9 w-9" />
@@ -499,52 +497,62 @@ export default function BookingFormPage({
                 Lihat Status Pesanan
               </Link>
             </div>
+            </div>
           </div>
         ) : (
           /* 2-COLUMN FULL PAGE BOOKING FORM */
-          <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 items-start">
-            {/* MOBILE SELECTED CAR SUMMARY BANNER */}
-            <div className="lg:hidden luxury-card rounded-2xl overflow-hidden">
-              <div className="flex items-center gap-3.5 p-3.5">
-                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-zinc-900">
-                  <Image
-                    src={car.imageUrl}
-                    alt={car.name}
-                    fill
-                    sizes="112px"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
-                    {car.category} • {car.year}
-                  </span>
-                  <h2 className="text-base font-extrabold text-zinc-900 dark:text-white truncate">
-                    {car.name}
-                  </h2>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {car.seats} Kursi • {car.transmission} • {car.fuelType}
-                  </p>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-sm font-extrabold gold-gradient-text">
-                      {formatRupiah(totalPrice)}
+          <div className="space-y-4">
+            <Link
+              href="/#armada"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Kembali ke Daftar Armada
+            </Link>
+
+            <div className="grid gap-6 lg:grid-cols-12 items-start">
+              {/* MOBILE SELECTED CAR SUMMARY BANNER */}
+              <div className="lg:hidden luxury-card rounded-2xl overflow-hidden">
+                <div className="flex items-center gap-3.5 p-3.5">
+                  <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-zinc-900">
+                    <Image
+                      src={car.imageUrl}
+                      alt={car.name}
+                      fill
+                      sizes="112px"
+                      className="object-cover"
+                      priority
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
+                      {car.category} • {car.year}
                     </span>
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                      ({totalDays} hr{withDriver ? " + Sopir" : ""})
-                    </span>
+                    <h2 className="text-base font-extrabold text-zinc-900 dark:text-white truncate">
+                      {car.name}
+                    </h2>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                      {car.seats} Kursi • {car.transmission} • {car.fuelType}
+                    </p>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                      <span className="text-sm font-extrabold gold-gradient-text">
+                        {formatRupiah(totalPrice)}
+                      </span>
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        ({totalDays} hr{withDriver ? " + Sopir" : ""})
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* LEFT / MAIN FORM COLUMN */}
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="lg:col-span-8 space-y-6"
-            >
-              <div className="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-6">
+              {/* LEFT / MAIN FORM COLUMN */}
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="lg:col-span-8 space-y-5"
+              >
+                <div className="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-400">
                     Formulir Pemesanan Unit
@@ -996,104 +1004,103 @@ export default function BookingFormPage({
               </div>
             </form>
 
-            {/* RIGHT / STICKY SUMMARY SIDEBAR (DESKTOP) */}
-            <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-5">
-              <div className="luxury-card rounded-3xl overflow-hidden">
-                <div className="relative aspect-[16/10] w-full bg-zinc-900">
+            {/* RIGHT / COMPACT STICKY SUMMARY SIDEBAR (DESKTOP) */}
+            <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-[82px] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto no-scrollbar">
+              <div className="luxury-card rounded-2xl overflow-hidden">
+                <div className="relative h-44 w-full bg-zinc-900">
                   <Image
                     src={car.imageUrl}
                     alt={car.name}
                     fill
-                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    sizes="33vw"
                     className="object-cover"
                     priority
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                   <div className="absolute top-3 left-3">
-                    <span className="rounded-full bg-black/75 backdrop-blur-md border border-[#d4af37]/40 px-3 py-1 text-[11px] font-bold text-[#f3d37a]">
+                    <span className="rounded-full bg-black/75 backdrop-blur-md border border-[#d4af37]/40 px-2.5 py-0.5 text-[10px] font-bold text-[#f3d37a]">
                       {car.category}
                     </span>
                   </div>
-                </div>
-
-                <div className="p-5 space-y-4">
-                  <div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <div className="absolute bottom-3 left-4 right-4">
+                    <p className="text-[11px] text-zinc-300 font-medium">
                       {car.brand} • Tahun {car.year}
                     </p>
-                    <h2 className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                    <h2 className="text-lg font-extrabold text-white leading-tight">
                       {car.name}
                     </h2>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-3 gap-2 rounded-xl soft-subcard p-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    <div className="flex flex-col items-center gap-1 text-center">
-                      <Users className="h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                <div className="p-4 space-y-3.5">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-xl soft-subcard p-2 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                    <div className="flex flex-col items-center gap-0.5 text-center">
+                      <Users className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                       <span>{car.seats} Kursi</span>
                     </div>
-                    <div className="flex flex-col items-center gap-1 text-center border-x border-[#d4af37]/15 dark:border-zinc-800/80 px-1">
-                      <Settings2 className="h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                    <div className="flex flex-col items-center gap-0.5 text-center border-x border-[#d4af37]/15 dark:border-zinc-800/80 px-1">
+                      <Settings2 className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                       <span className="truncate max-w-full">
                         {car.transmission}
                       </span>
                     </div>
-                    <div className="flex flex-col items-center gap-1 text-center">
-                      <Fuel className="h-4 w-4 text-[#b88e19] dark:text-amber-400" />
+                    <div className="flex flex-col items-center gap-0.5 text-center">
+                      <Fuel className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400" />
                       <span className="truncate max-w-full">{car.fuelType}</span>
                     </div>
                   </div>
 
                   {/* Live Cost Breakdown */}
-                  <div className="border-t border-[#d4af37]/20 dark:border-zinc-800 pt-4 space-y-2.5 text-xs">
-                    <p className="font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
+                  <div className="border-t border-[#d4af37]/20 dark:border-zinc-800 pt-3 space-y-2 text-xs">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
                       Ringkasan Biaya Sewa
                     </p>
-                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                    <div className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
                       <span>Harga Unit / Hari</span>
                       <span className="font-semibold text-zinc-900 dark:text-white">
                         {formatRupiah(car.pricePerDay)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                    <div className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
                       <span>Layanan</span>
-                      <span className="font-semibold text-zinc-900 dark:text-white">
+                      <span className="font-semibold text-zinc-900 dark:text-white text-right">
                         {withDriver
-                          ? `Dengan Sopir (+${formatRupiah(
-                              setting.driverFeePerDay
-                            )}/hr)`
+                          ? `+ Sopir (${formatRupiah(setting.driverFeePerDay)}/hr)`
                           : "Lepas Kunci"}
                       </span>
                     </div>
-                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                    <div className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
                       <span>Jadwal Ambil</span>
-                      <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                        {formatDateId(startDate)} ({pickupTime} WIB)
+                      <span className="font-medium text-zinc-800 dark:text-zinc-200 text-right">
+                        {formatDateId(startDate)} ({pickupTime})
                       </span>
                     </div>
-                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                    <div className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
                       <span>Jadwal Kembali</span>
-                      <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                        {formatDateId(endDate)} ({returnTime} WIB)
+                      <span className="font-medium text-zinc-800 dark:text-zinc-200 text-right">
+                        {formatDateId(endDate)} ({returnTime})
                       </span>
                     </div>
-                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                    <div className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
                       <span>Durasi Sewa</span>
                       <span className="font-semibold text-zinc-900 dark:text-white">
                         {totalDays} Hari (24 Jam)
                       </span>
                     </div>
-                    <div className="border-t border-[#d4af37]/20 dark:border-zinc-800 pt-3 flex justify-between items-baseline">
-                      <span className="text-sm font-bold text-zinc-900 dark:text-white">
-                        Total
-                      </span>
-                      <span className="text-xl font-extrabold gold-gradient-text">
-                        {formatRupiah(totalPrice)}
-                      </span>
-                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 dark:bg-amber-500/10 px-3.5 py-2.5 flex justify-between items-baseline">
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                      Total
+                    </span>
+                    <span className="text-xl font-extrabold gold-gradient-text">
+                      {formatRupiah(totalPrice)}
+                    </span>
                   </div>
                 </div>
               </div>
             </aside>
+            </div>
           </div>
         )}
       </div>

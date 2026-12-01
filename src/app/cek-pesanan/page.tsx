@@ -130,17 +130,17 @@ function CekPesananContent() {
   }
 
   return (
-    <main className="flex-1 py-12 sm:py-16">
+    <main className="flex-1 py-6 sm:py-10">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-[#9e7812] dark:hover:text-amber-300 mb-6"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-[#9e7812] dark:hover:text-amber-300 mb-4"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke Beranda
         </Link>
 
-        <div className="luxury-card rounded-2xl p-6 sm:p-8">
+        <div className="luxury-card rounded-2xl p-5 sm:p-7">
           <h1 className="font-[var(--font-outfit)] text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
             Cek Status Pesanan
           </h1>

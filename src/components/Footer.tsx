@@ -15,8 +15,8 @@ export default function Footer({
 
   return (
     <footer className="mt-auto border-t border-[#d4af37]/20 bg-zinc-50 dark:bg-[#060608] transition-colors">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-3">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-3">
           <div>
             <div className="flex items-center gap-3">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
@@ -99,7 +99,7 @@ export default function Footer({
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#d4af37]/20 dark:border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div className="mt-8 border-t border-[#d4af37]/20 dark:border-zinc-800/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
           <p>&copy; {new Date().getFullYear()} M4H4 Trans Car Rental. All rights reserved.</p>
           <p>Syarat wajib: KTP Asli &amp; Motor Jaminan Tahun 2019 ke Atas.</p>
         </div>

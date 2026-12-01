@@ -121,10 +121,10 @@ export default function FleetSection({
   }
 
   return (
-    <section id="armada" className="py-16 sm:py-24 relative">
+    <section id="armada" className="py-10 sm:py-14 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* DATE AVAILABILITY FILTER CARD */}
-        <ScrollReveal className="luxury-card rounded-2xl p-5 sm:p-6 mb-12 relative z-20">
+        <ScrollReveal className="luxury-card rounded-2xl p-4 sm:p-5 mb-8 sm:mb-10 relative z-20">
           <div className="flex items-center gap-3 mb-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#9e7812] dark:text-amber-300 shrink-0">
               <CalendarCheck2 className="h-5 w-5" />
@@ -239,7 +239,7 @@ export default function FleetSection({
         )}
 
         {/* Section Heading & Category Filter */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#8a6a10] dark:text-amber-300">
               <Sparkles className="h-3.5 w-3.5 text-[#b88e19] dark:text-amber-400 shrink-0" />
