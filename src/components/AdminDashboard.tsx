@@ -34,8 +34,6 @@ import {
   Bike,
   User,
   MapPin,
-  PanelLeftClose,
-  PanelLeftOpen,
 } from "lucide-react";
 import {
   formatRupiah,
@@ -165,7 +163,7 @@ export default function AdminDashboard({
   const [activeTab, setActiveTab] = useState<
     "bookings" | "calendar" | "cars" | "settings"
   >("bookings");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
   const [bookings, setBookings] = useState<BookingRow[]>([]);
   const [cars, setCars] = useState<CarItem[]>([]);
   const [setting, setSetting] = useState<SettingItem | null>(null);
@@ -716,18 +714,18 @@ export default function AdminDashboard({
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
-      {/* COLLAPSIBLE FIXED LEFT SIDEBAR (DESKTOP) */}
+      {/* AUTO-EXPAND ON HOVER LEFT SIDEBAR (DESKTOP) */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 border-r border-[#d4af37]/20 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f] transition-[width] duration-300 ease-in-out ${
-          sidebarCollapsed ? "lg:w-[76px]" : "lg:w-60 xl:w-64"
+        onMouseEnter={() => setSidebarHovered(true)}
+        onMouseLeave={() => setSidebarHovered(false)}
+        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 overflow-hidden border-r border-[#d4af37]/20 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f] transition-[width,box-shadow] duration-300 ease-out ${
+          sidebarHovered
+            ? "lg:w-64 shadow-2xl shadow-black/10 dark:shadow-black/60"
+            : "lg:w-[76px] shadow-none"
         }`}
       >
         {/* Brand Logo Header — exact h-[68px] to align seamlessly with right top bar */}
-        <div
-          className={`h-[68px] shrink-0 flex items-center border-b border-[#d4af37]/20 dark:border-zinc-800 transition-all duration-300 ${
-            sidebarCollapsed ? "justify-center px-2" : "gap-3 px-5"
-          }`}
-        >
+        <div className="h-[68px] shrink-0 flex items-center gap-3 px-[18px] border-b border-[#d4af37]/20 dark:border-zinc-800">
           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900 shadow-sm">
             <Image
               src="/images/logo-m4h4.jpg"
@@ -737,25 +735,29 @@ export default function AdminDashboard({
               className="object-cover"
             />
           </div>
-          {!sidebarCollapsed && (
-            <div className="min-w-0">
-              <h1 className="font-[var(--font-outfit)] text-base font-extrabold gold-gradient-text leading-tight truncate">
-                M4H4 TRANS
-              </h1>
-              <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">
-                Panel Admin
-              </p>
-            </div>
-          )}
+          <div
+            className={`min-w-0 whitespace-nowrap transition-opacity duration-200 ${
+              sidebarHovered ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          >
+            <h1 className="font-[var(--font-outfit)] text-base font-extrabold gold-gradient-text leading-tight">
+              M4H4 TRANS
+            </h1>
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              Panel Admin
+            </p>
+          </div>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto no-scrollbar">
-          {!sidebarCollapsed && (
-            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
-              Menu Utama
-            </p>
-          )}
+        <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto overflow-x-hidden no-scrollbar">
+          <p
+            className={`px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 whitespace-nowrap transition-opacity duration-200 ${
+              sidebarHovered ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            Menu Utama
+          </p>
           {navTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -764,30 +766,27 @@ export default function AdminDashboard({
                 key={`side-nav-${tab.id}`}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                title={
-                  sidebarCollapsed
-                    ? `${tab.label}${tab.badge !== null ? ` (${tab.badge})` : ""}`
-                    : undefined
-                }
-                className={`relative w-full flex items-center rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  sidebarCollapsed
-                    ? "justify-center h-11 px-0"
-                    : "justify-between gap-2.5 px-3.5 py-2.5"
-                } ${
+                className={`relative w-full h-11 flex items-center justify-between rounded-xl pl-[18px] pr-3 text-xs font-bold transition-colors cursor-pointer ${
                   active
                     ? "gold-button shadow-sm"
                     : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white"
                 }`}
               >
-                <span className="flex items-center gap-2.5 min-w-0">
+                <span className="flex items-center gap-3.5 min-w-0">
                   <Icon className="h-4 w-4 shrink-0" />
-                  {!sidebarCollapsed && (
-                    <span className="truncate">{tab.label}</span>
-                  )}
-                </span>
-                {!sidebarCollapsed && tab.badge !== null && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${
+                    className={`whitespace-nowrap transition-opacity duration-200 ${
+                      sidebarHovered ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
+                </span>
+                {tab.badge !== null && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 transition-opacity duration-200 ${
+                      sidebarHovered ? "opacity-100" : "opacity-0"
+                    } ${
                       active
                         ? "bg-black/15 text-zinc-950"
                         : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
@@ -796,7 +795,7 @@ export default function AdminDashboard({
                     {tab.badge}
                   </span>
                 )}
-                {sidebarCollapsed && tab.badge !== null && tab.badge > 0 && (
+                {!sidebarHovered && tab.badge !== null && tab.badge > 0 && (
                   <span
                     className={`absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center ${
                       active
@@ -814,39 +813,28 @@ export default function AdminDashboard({
 
         {/* Sidebar Footer: Admin Profile */}
         <div className="border-t border-[#d4af37]/15 dark:border-zinc-800/80 p-3">
-          <div
-            title={
-              sidebarCollapsed ? `${admin.name} (@${admin.username})` : undefined
-            }
-            className={`flex items-center rounded-xl soft-subcard transition-all ${
-              sidebarCollapsed
-                ? "justify-center p-2"
-                : "gap-2.5 px-3 py-2.5"
-            }`}
-          >
+          <div className="flex items-center gap-2.5 rounded-xl soft-subcard px-2.5 py-2 overflow-hidden">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 text-xs font-extrabold text-[#9e7812] dark:text-amber-300">
               {admin.name.slice(0, 1).toUpperCase()}
             </div>
-            {!sidebarCollapsed && (
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
-                  {admin.name}
-                </p>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
-                  @{admin.username}
-                </p>
-              </div>
-            )}
+            <div
+              className={`min-w-0 flex-1 whitespace-nowrap transition-opacity duration-200 ${
+                sidebarHovered ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <p className="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                {admin.name}
+              </p>
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                @{admin.username}
+              </p>
+            </div>
           </div>
         </div>
       </aside>
 
-      {/* RIGHT WORKSPACE WRAPPER */}
-      <div
-        className={`flex flex-col min-h-screen transition-[padding] duration-300 ease-in-out ${
-          sidebarCollapsed ? "lg:pl-[76px]" : "lg:pl-60 xl:pl-64"
-        }`}
-      >
+      {/* RIGHT WORKSPACE WRAPPER — stays steady at lg:pl-[76px] so content never jitters on hover */}
+      <div className="lg:pl-[76px] flex flex-col min-h-screen">
         {/* Top Header Bar — exact h-[68px] to merge border seamlessly with sidebar */}
         <header className="sticky top-0 z-20 h-[68px] flex items-center border-b border-[#d4af37]/20 dark:border-zinc-800 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-3.5 sm:px-6 lg:px-8">
@@ -871,29 +859,14 @@ export default function AdminDashboard({
               </div>
             </div>
 
-            {/* Desktop Sidebar Toggle + Contextual Page Title */}
-            <div className="hidden lg:flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((c) => !c)}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-[#d4af37] hover:text-[#9e7812] dark:hover:text-amber-300 transition-colors cursor-pointer"
-                title={sidebarCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
-                aria-label={sidebarCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
-              >
-                {sidebarCollapsed ? (
-                  <PanelLeftOpen className="h-4 w-4" />
-                ) : (
-                  <PanelLeftClose className="h-4 w-4" />
-                )}
-              </button>
-              <div className="min-w-0">
-                <h2 className="font-[var(--font-outfit)] text-base font-extrabold text-zinc-900 dark:text-white leading-tight truncate">
-                  {activeTabInfo.title}
-                </h2>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                  {activeTabInfo.subtitle}
-                </p>
-              </div>
+            {/* Desktop Contextual Page Title (Clean, no button clutter) */}
+            <div className="hidden lg:block min-w-0">
+              <h2 className="font-[var(--font-outfit)] text-base font-extrabold text-zinc-900 dark:text-white leading-tight truncate">
+                {activeTabInfo.title}
+              </h2>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                {activeTabInfo.subtitle}
+              </p>
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
