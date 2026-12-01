@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Loader2,
   CheckCircle2,
+  AlertTriangle,
   ArrowLeft,
   Save,
   X,
@@ -45,7 +46,7 @@ import {
   downloadMonthlyPdf,
 } from "@/lib/exportReport";
 import { useTheme } from "./ThemeProvider";
-import type { CarItem, SettingItem } from "./BookingModal";
+import type { CarItem, SettingItem } from "@/types/rental";
 
 interface AdminUser {
   id: string;
@@ -142,6 +143,10 @@ const DEFAULT_CAR_FORM = {
 };
 
 function toDateOnlyStr(dateInput: Date | string): string {
+  if (typeof dateInput === "string") {
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(dateInput.trim());
+    if (match) return match[1];
+  }
   const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate()
@@ -171,13 +176,14 @@ export default function AdminDashboard({
   const [searchQuery, setSearchQuery] = useState("");
   const [loadingData, setLoadingData] = useState(false);
   const [toast, setToast] = useState("");
+  const [toastType, setToastType] = useState<"success" | "error">("success");
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Unified Month & Year Filter
   const today = new Date();
+  const currentYearStr = String(today.getFullYear());
   const [recapMonth, setRecapMonth] = useState<string>("ALL");
-  const [recapYear, setRecapYear] = useState<string>(
-    String(today.getFullYear())
-  );
+  const [recapYear, setRecapYear] = useState<string>(currentYearStr);
 
   // Modals
   const [statusPopup, setStatusPopup] = useState<StatusPopupInfo | null>(null);
@@ -201,10 +207,54 @@ export default function AdminDashboard({
   // Settings form state
   const [savingSettings, setSavingSettings] = useState(false);
 
-  function showToast(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(""), 3000);
-  }
+  const showToast = useCallback(
+    (msg: string, type: "success" | "error" = "success") => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+      setToastType(type);
+      setToast(msg);
+      toastTimerRef.current = setTimeout(() => {
+        setToast("");
+        toastTimerRef.current = null;
+      }, 3600);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  // Lock background scroll & close any open modal on Escape key
+  const anyModalOpen = Boolean(detailBookingId || statusPopup || showCarForm);
+  useEffect(() => {
+    if (!anyModalOpen) {
+      document.body.style.overflow = "";
+      return;
+    }
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (statusPopup) {
+        setStatusPopup(null);
+      } else if (showCarForm) {
+        setShowCarForm(false);
+      } else if (detailBookingId) {
+        setDetailBookingId(null);
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [anyModalOpen, statusPopup, showCarForm, detailBookingId]);
 
   const fetchAllData = useCallback(async () => {
     setLoadingData(true);
@@ -275,12 +325,6 @@ export default function AdminDashboard({
           : b
       )
     );
-    setStatusPopup({
-      bookingCode: booking.bookingCode,
-      customerName: booking.customerName,
-      carName: booking.car.name,
-      newStatus,
-    });
 
     try {
       const res = await fetch(`/api/bookings/${booking.id}`, {
@@ -288,15 +332,31 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) throw new Error("Failed");
-    } catch {
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(
+          errData.error || "Gagal memperbarui status, silakan coba lagi"
+        );
+      }
+      setStatusPopup({
+        bookingCode: booking.bookingCode,
+        customerName: booking.customerName,
+        carName: booking.car.name,
+        newStatus,
+      });
+    } catch (err) {
       setBookings((prev) =>
         prev.map((b) =>
           b.id === booking.id ? { ...b, status: previousStatus } : b
         )
       );
       setStatusPopup(null);
-      showToast("Gagal memperbarui status, silakan coba lagi");
+      showToast(
+        err instanceof Error
+          ? err.message
+          : "Gagal memperbarui status, silakan coba lagi",
+        "error"
+      );
     }
   }
 
@@ -305,20 +365,37 @@ export default function AdminDashboard({
     field: "pickupTime" | "returnTime",
     value: string
   ) {
+    const previousValue = booking[field] || "09:00";
     setBookings((prev) =>
       prev.map((b) => (b.id === booking.id ? { ...b, [field]: value } : b))
     );
-    showToast(
-      `Jam ${
-        field === "pickupTime" ? "pengambilan" : "pengembalian"
-      } diperbarui ke ${value} WIB`
-    );
 
-    await fetch(`/api/bookings/${booking.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [field]: value }),
-    });
+    try {
+      const res = await fetch(`/api/bookings/${booking.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: value }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Gagal memperbarui jam sewa");
+      }
+      showToast(
+        `Jam ${
+          field === "pickupTime" ? "pengambilan" : "pengembalian"
+        } diperbarui ke ${value} WIB`
+      );
+    } catch (err) {
+      setBookings((prev) =>
+        prev.map((b) =>
+          b.id === booking.id ? { ...b, [field]: previousValue } : b
+        )
+      );
+      showToast(
+        err instanceof Error ? err.message : "Gagal memperbarui jam sewa",
+        "error"
+      );
+    }
   }
 
   async function handleDeleteBooking(bookingId: string) {
@@ -326,11 +403,21 @@ export default function AdminDashboard({
     const prevBookings = bookings;
     setBookings((prev) => prev.filter((b) => b.id !== bookingId));
     if (detailBookingId === bookingId) setDetailBookingId(null);
-    showToast("Pesanan berhasil dihapus");
-    const res = await fetch(`/api/bookings/${bookingId}`, { method: "DELETE" });
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/bookings/${bookingId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Gagal menghapus pesanan");
+      }
+      showToast("Pesanan berhasil dihapus");
+    } catch (err) {
       setBookings(prevBookings);
-      showToast("Gagal menghapus pesanan");
+      showToast(
+        err instanceof Error ? err.message : "Gagal menghapus pesanan",
+        "error"
+      );
     }
   }
 
@@ -466,10 +553,19 @@ export default function AdminDashboard({
 
   async function handleDeleteCar(car: CarItem) {
     if (!confirm(`Hapus ${car.name} dari daftar armada?`)) return;
-    const res = await fetch(`/api/cars/${car.id}`, { method: "DELETE" });
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/cars/${car.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Gagal menghapus armada mobil");
+      }
       setCars((prev) => prev.filter((c) => c.id !== car.id));
       showToast("Armada dihapus");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Gagal menghapus armada mobil",
+        "error"
+      );
     }
   }
 
@@ -483,31 +579,80 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(setting),
       });
-      if (res.ok) {
-        showToast("Pengaturan rental berhasil disimpan!");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Gagal menyimpan pengaturan rental");
       }
+      showToast("Pengaturan rental berhasil disimpan!");
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : "Gagal menyimpan pengaturan rental",
+        "error"
+      );
     } finally {
       setSavingSettings(false);
     }
   }
 
-  // Unified Month & Year Filtered Bookings
+  // Dynamic Year Options derived from current year and existing bookings
+  const availableYears = useMemo(() => {
+    const curY = today.getFullYear();
+    const set = new Set<number>([curY - 1, curY, curY + 1]);
+    bookings.forEach((b) => {
+      const sY = Number(toDateOnlyStr(b.startDate).slice(0, 4));
+      const eY = Number(toDateOnlyStr(b.endDate).slice(0, 4));
+      if (!isNaN(sY)) set.add(sY);
+      if (!isNaN(eY)) set.add(eY);
+    });
+    return Array.from(set)
+      .sort((a, b) => a - b)
+      .map(String);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookings]);
+
+  // Accurate Date-Range Overlap Filter for Month & Year (handles cross-year & multi-month bookings cleanly)
   const recapBookings = useMemo(() => {
     return bookings.filter((b) => {
-      const startDt = new Date(b.startDate);
-      const endDt = new Date(b.endDate);
+      if (recapYear === "ALL" && recapMonth === "ALL") return true;
 
-      const matchYear =
-        recapYear === "ALL" ||
-        String(startDt.getFullYear()) === recapYear ||
-        String(endDt.getFullYear()) === recapYear;
+      const startIso = toDateOnlyStr(b.startDate);
+      const endIso = toDateOnlyStr(b.endDate);
 
-      const matchMonth =
-        recapMonth === "ALL" ||
-        String(startDt.getMonth()) === recapMonth ||
-        String(endDt.getMonth()) === recapMonth;
+      if (recapYear !== "ALL" && recapMonth !== "ALL") {
+        const y = Number(recapYear);
+        const m = Number(recapMonth); // 0..11
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        const mm = String(m + 1).padStart(2, "0");
+        const rangeStart = `${y}-${mm}-01`;
+        const rangeEnd = `${y}-${mm}-${String(lastDay).padStart(2, "0")}`;
+        return startIso <= rangeEnd && endIso >= rangeStart;
+      }
 
-      return matchYear && matchMonth;
+      if (recapYear !== "ALL") {
+        const rangeStart = `${recapYear}-01-01`;
+        const rangeEnd = `${recapYear}-12-31`;
+        return startIso <= rangeEnd && endIso >= rangeStart;
+      }
+
+      // recapYear === "ALL" && recapMonth !== "ALL"
+      const targetMonth = Number(recapMonth);
+      const [sY, sM] = startIso.split("-").map(Number);
+      const [eY, eM] = endIso.split("-").map(Number);
+      let y = sY;
+      let m = sM - 1;
+      let guard = 0;
+      while ((y < eY || (y === eY && m <= eM - 1)) && guard < 36) {
+        if (m === targetMonth) return true;
+        m += 1;
+        if (m > 11) {
+          m = 0;
+          y += 1;
+        }
+        guard += 1;
+      }
+      return false;
     });
   }, [bookings, recapMonth, recapYear]);
 
@@ -547,7 +692,21 @@ export default function AdminDashboard({
   const hasActiveBookingFilter =
     searchQuery.trim() !== "" ||
     recapMonth !== "ALL" ||
+    recapYear !== currentYearStr ||
     statusFilter !== "ALL";
+
+  const exportFilterNote = useMemo(() => {
+    const parts: string[] = [];
+    if (statusFilter !== "ALL") {
+      parts.push(
+        `Status: ${BOOKING_STATUS_META[statusFilter]?.label || statusFilter}`
+      );
+    }
+    if (searchQuery.trim()) {
+      parts.push(`Cari: "${searchQuery.trim()}"`);
+    }
+    return parts.join(" • ");
+  }, [statusFilter, searchQuery]);
 
   // Calendar bookings map (excluding CANCELLED)
   const activeBookingsForCalendar = useMemo(
@@ -581,7 +740,26 @@ export default function AdminDashboard({
   // LOGIN SCREEN
   if (!admin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#09090b] p-4 transition-colors">
+      <div className="relative min-h-screen flex items-center justify-center bg-white dark:bg-[#09090b] p-4 transition-colors">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="fixed top-4 right-4 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/30 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-300 hover:border-[#d4af37] cursor-pointer shadow-sm"
+          title="Ganti Tema"
+        >
+          {theme === "dark" ? (
+            <>
+              <Sun className="h-3.5 w-3.5 text-[#f3d37a] shrink-0" />
+              <span>Terang</span>
+            </>
+          ) : (
+            <>
+              <Moon className="h-3.5 w-3.5 text-[#9e7812] shrink-0" />
+              <span>Gelap</span>
+            </>
+          )}
+        </button>
+
         <div className="animate-fade-up luxury-card w-full max-w-md rounded-2xl p-8 space-y-6">
           <div className="flex flex-col items-center text-center">
             <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-zinc-900 mb-3">
@@ -666,9 +844,6 @@ export default function AdminDashboard({
   // COMPUTED METRICS
   const pendingCount = bookings.filter((b) => b.status === "PENDING").length;
   const ongoingCount = bookings.filter((b) => b.status === "ONGOING").length;
-  const totalRevenue = bookings
-    .filter((b) => ["CONFIRMED", "ONGOING", "COMPLETED"].includes(b.status))
-    .reduce((acc, b) => acc + b.totalPrice, 0);
 
   const navTabs = [
     {
@@ -908,9 +1083,19 @@ export default function AdminDashboard({
         </header>
 
         {toast && (
-          <div className="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
-            <CheckCircle2 className="h-4 w-4" />
-            {toast}
+          <div
+            className={`fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-[60] max-w-md flex items-center gap-2 rounded-xl border bg-white dark:bg-zinc-900 px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl ${
+              toastType === "error"
+                ? "border-rose-500/50 text-rose-700 dark:text-rose-300"
+                : "border-emerald-500/40 text-emerald-800 dark:text-emerald-300"
+            }`}
+          >
+            {toastType === "error" ? (
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            )}
+            <span>{toast}</span>
           </div>
         )}
 
@@ -1042,7 +1227,7 @@ export default function AdminDashboard({
                     >
                       Semua Tahun
                     </option>
-                    {["2025", "2026", "2027"].map((yr) => (
+                    {availableYears.map((yr) => (
                       <option
                         key={yr}
                         value={yr}
@@ -1061,6 +1246,7 @@ export default function AdminDashboard({
                     onClick={() => {
                       setSearchQuery("");
                       setRecapMonth("ALL");
+                      setRecapYear(currentYearStr);
                       setStatusFilter("ALL");
                     }}
                     className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#d4af37]/35 bg-zinc-50 dark:bg-zinc-900 px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:border-[#d4af37] cursor-pointer"
@@ -1076,8 +1262,23 @@ export default function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => {
-                    downloadMonthlyExcel(filteredBookings, recapPeriodLabel);
-                    showToast(`Rekap Excel (${recapPeriodLabel}) diunduh!`);
+                    if (filteredBookings.length === 0) {
+                      showToast(
+                        "Tidak ada data pesanan untuk diunduh pada filter ini",
+                        "error"
+                      );
+                      return;
+                    }
+                    downloadMonthlyExcel(
+                      filteredBookings,
+                      recapPeriodLabel,
+                      exportFilterNote || undefined
+                    );
+                    showToast(
+                      `Rekap Excel (${recapPeriodLabel}${
+                        exportFilterNote ? ` • ${exportFilterNote}` : ""
+                      }) diunduh!`
+                    );
                   }}
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm cursor-pointer"
                   title="Download Rekap Excel"
@@ -1089,8 +1290,23 @@ export default function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => {
-                    downloadMonthlyPdf(filteredBookings, recapPeriodLabel);
-                    showToast(`Rekap PDF (${recapPeriodLabel}) diunduh!`);
+                    if (filteredBookings.length === 0) {
+                      showToast(
+                        "Tidak ada data pesanan untuk diunduh pada filter ini",
+                        "error"
+                      );
+                      return;
+                    }
+                    downloadMonthlyPdf(
+                      filteredBookings,
+                      recapPeriodLabel,
+                      exportFilterNote || undefined
+                    );
+                    showToast(
+                      `Rekap PDF (${recapPeriodLabel}${
+                        exportFilterNote ? ` • ${exportFilterNote}` : ""
+                      }) diunduh!`
+                    );
                   }}
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-500 transition-colors shadow-sm cursor-pointer"
                   title="Download Rekap PDF"
@@ -1950,7 +2166,12 @@ export default function AdminDashboard({
 
       {/* BOOKING FULL DETAIL, TIME EDIT, & KTP/SELFIE MODAL */}
       {detailBooking && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDetailBookingId(null);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+        >
           <div className="animate-modal-in relative my-2 sm:my-8 w-full max-w-2xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-4 sm:p-6 space-y-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3.5">
               <div className="min-w-0">
@@ -2223,7 +2444,12 @@ export default function AdminDashboard({
 
       {/* POP-UP MODAL WHEN STATUS IS UPDATED */}
       {statusPopup && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setStatusPopup(null);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+        >
           <div className="animate-modal-in w-full max-w-md rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#121216] p-6 text-center space-y-4 shadow-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
@@ -2264,7 +2490,12 @@ export default function AdminDashboard({
 
       {/* ADD / EDIT CAR MODAL */}
       {showCarForm && (
-        <div className="animate-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCarForm(false);
+          }}
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+        >
           <div className="animate-modal-in relative my-2 sm:my-8 w-full max-w-xl rounded-2xl border border-[#d4af37]/35 bg-white dark:bg-[#101014] p-4 sm:p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#d4af37]/20 dark:border-zinc-800 pb-3">
               <h3 className="text-lg font-bold text-zinc-900 dark:text-white">

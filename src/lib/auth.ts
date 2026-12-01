@@ -4,10 +4,19 @@ import { cookies } from "next/headers";
 export const ADMIN_COOKIE_NAME = "m4h4_admin_session";
 
 function getSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
-    "m4h4-trans-default-dev-secret-change-me"
-  );
+  if (process.env.ADMIN_SESSION_SECRET) {
+    return process.env.ADMIN_SESSION_SECRET;
+  }
+  if (process.env.DATABASE_URL) {
+    return crypto
+      .createHash("sha256")
+      .update(`m4h4-admin-session:${process.env.DATABASE_URL}`)
+      .digest("hex");
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_SESSION_SECRET is not configured in production");
+  }
+  return "m4h4-trans-local-dev-only-secret";
 }
 
 export interface AdminSessionPayload {

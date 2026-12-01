@@ -38,6 +38,46 @@ export async function PATCH(
       );
     }
 
+    // Prevent double-booking when Admin confirms or activates a booking
+    if (
+      parsed.data.status === "CONFIRMED" ||
+      parsed.data.status === "ONGOING"
+    ) {
+      const target = await prisma.booking.findUnique({
+        where: { id },
+        select: { id: true, carId: true, startDate: true, endDate: true },
+      });
+
+      if (!target) {
+        return NextResponse.json(
+          { error: "Pesanan tidak ditemukan" },
+          { status: 404 }
+        );
+      }
+
+      const conflict = await prisma.booking.findFirst({
+        where: {
+          id: { not: target.id },
+          carId: target.carId,
+          status: { in: ["CONFIRMED", "ONGOING"] },
+          AND: [
+            { startDate: { lte: target.endDate } },
+            { endDate: { gte: target.startDate } },
+          ],
+        },
+        select: { bookingCode: true, customerName: true },
+      });
+
+      if (conflict) {
+        return NextResponse.json(
+          {
+            error: `Jadwal bentrok! Unit ini sudah terkonfirmasi/disewa oleh ${conflict.customerName} (${conflict.bookingCode}) pada tanggal tersebut.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const booking = await prisma.booking.update({
       where: { id },
       data: parsed.data,

@@ -22,7 +22,7 @@ import {
 import { formatRupiah, formatDateId } from "@/lib/format";
 import DatePickerInput from "./DatePickerInput";
 import KtpFaceVerifier, { KtpVerificationResult } from "./KtpFaceVerifier";
-import type { CarItem, SettingItem } from "./BookingModal";
+import type { CarItem, SettingItem } from "@/types/rental";
 
 interface BookingFormPageProps {
   car: CarItem;
@@ -88,12 +88,39 @@ function getTomorrowStr(): string {
   return `${y}-${m}-${d}`;
 }
 
+function sanitizeInitialDate(
+  iso: string | undefined,
+  minIso: string,
+  fallbackIso: string
+): string {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return fallbackIso;
+  const parts = iso.split("-").map(Number);
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (
+    isNaN(dt.getTime()) ||
+    dt.getFullYear() !== parts[0] ||
+    dt.getMonth() !== parts[1] - 1 ||
+    dt.getDate() !== parts[2]
+  ) {
+    return fallbackIso;
+  }
+  return iso >= minIso ? iso : fallbackIso;
+}
+
 export default function BookingFormPage({
   car,
   setting,
   initialStartDate,
   initialEndDate,
 }: BookingFormPageProps) {
+  const todayStr = getTodayStr();
+  const safeStart = sanitizeInitialDate(initialStartDate, todayStr, todayStr);
+  const safeEnd = sanitizeInitialDate(
+    initialEndDate,
+    safeStart,
+    safeStart > getTomorrowStr() ? safeStart : getTomorrowStr()
+  );
+
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerKtpNumber, setCustomerKtpNumber] = useState("");
@@ -101,8 +128,8 @@ export default function BookingFormPage({
   const [guaranteeMotorBrand, setGuaranteeMotorBrand] = useState("");
   const [guaranteeMotorYear, setGuaranteeMotorYear] = useState("2022");
   const [guaranteeMotorPlate, setGuaranteeMotorPlate] = useState("");
-  const [startDate, setStartDate] = useState(initialStartDate || getTodayStr());
-  const [endDate, setEndDate] = useState(initialEndDate || getTomorrowStr());
+  const [startDate, setStartDate] = useState(safeStart);
+  const [endDate, setEndDate] = useState(safeEnd);
   const [pickupTime, setPickupTime] = useState("09:00");
   const [returnTime, setReturnTime] = useState("09:00");
   const [withDriver, setWithDriver] = useState(false);
@@ -122,6 +149,7 @@ export default function BookingFormPage({
   const [createdBooking, setCreatedBooking] = useState<CreatedBooking | null>(
     null
   );
+  const [waAutoOpened, setWaAutoOpened] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const totalDays = useMemo(() => {
@@ -152,7 +180,12 @@ export default function BookingFormPage({
   function validateForm(): Record<string, string> {
     const errors: Record<string, string> = {};
 
-    if (!startDate) errors.startDate = "Tanggal mulai sewa wajib dipilih.";
+    const currentToday = getTodayStr();
+    if (!startDate) {
+      errors.startDate = "Tanggal mulai sewa wajib dipilih.";
+    } else if (startDate < currentToday) {
+      errors.startDate = "Tanggal mulai sewa tidak boleh lebih awal dari hari ini.";
+    }
     if (!endDate) errors.endDate = "Tanggal selesai sewa wajib dipilih.";
     if (startDate && endDate && endDate < startDate) {
       errors.endDate =
@@ -162,8 +195,14 @@ export default function BookingFormPage({
     if (customerName.trim().length < 3) {
       errors.customerName = "Nama lengkap wajib diisi (minimal 3 karakter).";
     }
-    if (customerPhone.trim().length < 9) {
-      errors.customerPhone = "Nomor WhatsApp aktif wajib diisi.";
+    const phoneDigits = customerPhone.replace(/\D/g, "");
+    if (
+      !/^[+]?[\d\s\-]{9,20}$/.test(customerPhone.trim()) ||
+      phoneDigits.length < 9 ||
+      phoneDigits.length > 15
+    ) {
+      errors.customerPhone =
+        "Nomor WhatsApp harus berupa angka aktif (9–15 digit).";
     }
     if (!/^\d{16}$/.test(customerKtpNumber.trim())) {
       errors.customerKtpNumber = "NIK KTP wajib 16 digit angka.";
@@ -324,9 +363,10 @@ export default function BookingFormPage({
       setCreatedBooking(data.booking);
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      // Automatically open WhatsApp confirmation chat to Admin
+      // Attempt to open WhatsApp automatically and detect mobile popup blockers
       const waUrl = buildWhatsAppUrl(data.booking);
-      window.open(waUrl, "_blank", "noopener,noreferrer");
+      const openedWin = window.open(waUrl, "_blank", "noopener,noreferrer");
+      setWaAutoOpened(Boolean(openedWin));
     } catch {
       setServerError("Koneksi gagal. Pastikan jaringan aktif dan coba lagi.");
     } finally {
@@ -373,8 +413,9 @@ export default function BookingFormPage({
                 Booking Anda Telah Terdaftar!
               </h1>
               <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 max-w-md">
-                Simpan kode booking di bawah ini untuk mengecek status pesanan.
-                Halaman WhatsApp konfirmasi ke Admin juga telah dibuka otomatis.
+                {waAutoOpened
+                  ? "Simpan kode booking di bawah ini untuk mengecek status pesanan. Halaman WhatsApp konfirmasi ke Admin juga telah dibuka otomatis."
+                  : "Simpan kode booking di bawah ini, lalu tekan tombol hijau Konfirmasi via WhatsApp agar Admin segera memproses pesanan Anda."}
               </p>
             </div>
 
@@ -768,10 +809,13 @@ export default function BookingFormPage({
                       <input
                         id="booking-field-customerPhone"
                         type="tel"
+                        inputMode="tel"
                         placeholder="0812xxxxxxxx"
                         value={customerPhone}
                         onChange={(e) => {
-                          setCustomerPhone(e.target.value);
+                          setCustomerPhone(
+                            e.target.value.replace(/[^\d+\s-]/g, "")
+                          );
                           clearError("customerPhone");
                         }}
                         className={inputClass("customerPhone")}

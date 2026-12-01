@@ -142,15 +142,27 @@ function colLetter(colIdx: number): string {
 
 export function downloadMonthlyExcel(
   bookings: ExportBookingItem[],
-  periodLabel: string
+  periodLabel: string,
+  filterNote?: string
 ) {
   const validRevenue = bookings
     .filter((b) => ["CONFIRMED", "ONGOING", "COMPLETED"].includes(b.status))
     .reduce((sum, b) => sum + b.totalPrice, 0);
 
-  const rows: { values: (string | number)[]; style?: number }[] = [
+  const subtitleParts = [
+    `Periode: ${periodLabel}`,
+    filterNote ? `Filter: ${filterNote}` : null,
+    `Total Transaksi: ${bookings.length}`,
+    `Total Pendapatan: ${formatRupiah(validRevenue)}`,
+  ].filter(Boolean);
+
+  const rows: {
+    values: (string | number)[];
+    style?: number;
+    currencyCol?: number;
+  }[] = [
     { values: [`REKAPITULASI PENYEWAAN MOBIL - M4H4 TRANS`], style: 1 },
-    { values: [`Periode: ${periodLabel} | Total Transaksi: ${bookings.length} | Total Pendapatan: ${formatRupiah(validRevenue)}`], style: 2 },
+    { values: [subtitleParts.join(" | ")], style: 2 },
     { values: [] },
     {
       values: [
@@ -195,6 +207,7 @@ export function downloadMonthlyExcel(
         b.totalPrice,
       ],
       style: 0,
+      currencyCol: 14,
     });
   });
 
@@ -218,6 +231,7 @@ export function downloadMonthlyExcel(
       validRevenue,
     ],
     style: 3,
+    currencyCol: 14,
   });
 
   const sheetRowsXml = rows
@@ -226,7 +240,10 @@ export function downloadMonthlyExcel(
       const cellsXml = r.values
         .map((val, cIdx) => {
           const ref = `${colLetter(cIdx)}${rowNum}`;
-          const st = r.style ?? 0;
+          let st = r.style ?? 0;
+          if (r.currencyCol === cIdx && typeof val === "number") {
+            st = st === 3 ? 5 : 4;
+          }
           if (typeof val === "number") {
             return `<c r="${ref}" s="${st}"><v>${val}</v></c>`;
           }
@@ -283,11 +300,13 @@ export function downloadMonthlyExcel(
     </border>
   </borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="4">
+  <cellXfs count="6">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"/>
     <xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyFont="1"/>
     <xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyFont="1"/>
     <xf numFmtId="0" fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="3" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="3" fontId="2" fillId="2" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
   </cellXfs>
 </styleSheet>`;
 
@@ -357,7 +376,8 @@ function truncateText(str: string, maxLen: number): string {
 
 export function downloadMonthlyPdf(
   bookings: ExportBookingItem[],
-  periodLabel: string
+  periodLabel: string,
+  filterNote?: string
 ) {
   // Landscape A4: 842 x 595 pt
   const pageW = 842;
@@ -412,7 +432,9 @@ export function downloadMonthlyPdf(
     cmds.push(
       `BT /F1 10 Tf 42 ${pageH - 65} Td (Periode: ${escapePdfText(
         periodLabel
-      )}   |   Halaman ${pageIdx + 1} dari ${chunks.length}) Tj ET`
+      )}${
+        filterNote ? `   |   Filter: ${escapePdfText(truncateText(filterNote, 45))}` : ""
+      }   |   Halaman ${pageIdx + 1} dari ${chunks.length}) Tj ET`
     );
 
     // Summary Strip

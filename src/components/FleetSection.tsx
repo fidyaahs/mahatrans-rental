@@ -14,7 +14,7 @@ import {
   CalendarCheck2,
 } from "lucide-react";
 import { formatRupiah, formatDateId } from "@/lib/format";
-import type { CarItem, SettingItem } from "./BookingModal";
+import type { CarItem, SettingItem } from "@/types/rental";
 import DatePickerInput from "./DatePickerInput";
 import ScrollReveal from "./ScrollReveal";
 

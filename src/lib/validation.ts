@@ -6,8 +6,17 @@ export const createBookingSchema = z.object({
   customerPhone: z
     .string()
     .trim()
-    .min(9, "Nomor WhatsApp tidak valid")
-    .max(20, "Nomor WhatsApp terlalu panjang"),
+    .regex(
+      /^[+]?[\d\s\-]{9,20}$/,
+      "Nomor WhatsApp hanya boleh berisi angka (minimal 9 digit)"
+    )
+    .refine(
+      (val) => {
+        const digits = val.replace(/\D/g, "");
+        return digits.length >= 9 && digits.length <= 15;
+      },
+      { message: "Nomor WhatsApp harus terdiri dari 9 hingga 15 digit angka" }
+    ),
   customerKtpNumber: z
     .string()
     .trim()
