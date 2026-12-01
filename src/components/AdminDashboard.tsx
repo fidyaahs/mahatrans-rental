@@ -669,75 +669,56 @@ export default function AdminDashboard({
     .filter((b) => ["CONFIRMED", "ONGOING", "COMPLETED"].includes(b.status))
     .reduce((acc, b) => acc + b.totalPrice, 0);
 
+  const navTabs = [
+    {
+      id: "bookings" as const,
+      label: `Pesanan (${bookings.length})`,
+      shortLabel: "Pesanan",
+      icon: ClipboardList,
+    },
+    {
+      id: "calendar" as const,
+      label: "Kalender Jadwal",
+      shortLabel: "Kalender",
+      icon: CalendarDays,
+    },
+    {
+      id: "cars" as const,
+      label: `Armada (${cars.length})`,
+      shortLabel: "Armada",
+      icon: CarIcon,
+    },
+    {
+      id: "settings" as const,
+      label: "Pengaturan",
+      shortLabel: "Pengaturan",
+      icon: Settings,
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors">
-      {/* Unified Top Bar with Integrated Navigation Tabs */}
+      {/* Clean Top Header Bar */}
       <header className="sticky top-0 z-30 border-b border-[#d4af37]/20 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
-                <Image
-                  src="/images/logo-m4h4.jpg"
-                  alt="M4H4 Trans"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="min-w-0">
-                <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
-                  M4H4 TRANS
-                </h1>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
-                  Panel Admin
-                </p>
-              </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/45 bg-zinc-900">
+              <Image
+                src="/images/logo-m4h4.jpg"
+                alt="M4H4 Trans"
+                fill
+                sizes="36px"
+                className="object-cover"
+              />
             </div>
-
-            {/* Desktop Integrated Nav Tabs */}
-            <nav className="hidden lg:flex items-center gap-1 rounded-xl border border-[#d4af37]/20 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 p-1">
-              {[
-                {
-                  id: "bookings" as const,
-                  label: `Pesanan (${bookings.length})`,
-                  icon: ClipboardList,
-                },
-                {
-                  id: "calendar" as const,
-                  label: "Kalender Jadwal",
-                  icon: CalendarDays,
-                },
-                {
-                  id: "cars" as const,
-                  label: `Armada (${cars.length})`,
-                  icon: CarIcon,
-                },
-                {
-                  id: "settings" as const,
-                  label: "Pengaturan",
-                  icon: Settings,
-                },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
-                      active
-                        ? "gold-button shadow-sm"
-                        : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            <div className="min-w-0">
+              <h1 className="font-[var(--font-outfit)] text-sm sm:text-base font-extrabold gold-gradient-text leading-tight truncate">
+                M4H4 TRANS
+              </h1>
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                Panel Admin
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -776,60 +757,16 @@ export default function AdminDashboard({
             </button>
           </div>
         </div>
-
-        {/* Mobile/Tablet Nav Bar */}
-        <div className="lg:hidden border-t border-[#d4af37]/15 dark:border-zinc-800/80 px-3.5 py-2 grid grid-cols-4 gap-1.5">
-          {[
-            {
-              id: "bookings" as const,
-              label: `Pesanan`,
-              icon: ClipboardList,
-            },
-            {
-              id: "calendar" as const,
-              label: "Kalender",
-              icon: CalendarDays,
-            },
-            {
-              id: "cars" as const,
-              label: `Armada`,
-              icon: CarIcon,
-            },
-            {
-              id: "settings" as const,
-              label: "Setelan",
-              icon: Settings,
-            },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold transition-all cursor-pointer ${
-                  active
-                    ? "gold-button shadow-sm"
-                    : "border border-[#d4af37]/20 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-zinc-700 dark:text-zinc-300"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
       </header>
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
+        <div className="fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300 shadow-2xl">
           <CheckCircle2 className="h-4 w-4" />
           {toast}
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl px-3.5 py-4 sm:py-5 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
+      <main className="mx-auto max-w-7xl px-3.5 pt-4 pb-24 sm:pt-5 md:pb-8 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
         {/* Compact KPI Strip */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <div className="luxury-card rounded-2xl p-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
@@ -885,6 +822,29 @@ export default function AdminDashboard({
             </div>
           </div>
         </div>
+
+        {/* Desktop & Tablet Navigation Tabs (Positioned Below KPI Cards) */}
+        <nav className="hidden md:inline-flex items-center gap-1 rounded-2xl border border-[#d4af37]/25 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 p-1.5">
+          {navTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? "gold-button shadow-sm"
+                    : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-zinc-800/70"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
         {loadingData ? (
           <div className="flex items-center justify-center py-20 text-zinc-500 dark:text-zinc-400 gap-2">
@@ -2420,6 +2380,31 @@ export default function AdminDashboard({
           </div>
         </div>
       )}
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#d4af37]/25 dark:border-zinc-800 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-xl px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="grid grid-cols-4 gap-1">
+          {navTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={`mob-nav-${tab.id}`}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 px-1 text-[10px] font-bold transition-all cursor-pointer ${
+                  active
+                    ? "gold-button shadow-sm"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate max-w-full">{tab.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
