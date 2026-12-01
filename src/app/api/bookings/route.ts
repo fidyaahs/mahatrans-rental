@@ -90,8 +90,32 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    const startDate = new Date(data.startDate);
-    const endDate = new Date(data.endDate);
+    const startIso = data.startDate.slice(0, 10);
+    const endIso = data.endDate.slice(0, 10);
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(startIso) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(endIso)
+    ) {
+      return NextResponse.json(
+        { error: "Format tanggal sewa tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    // Compare against current WIB (UTC+7) calendar date to block past-date bookings
+    const todayWibStr = new Date(Date.now() + 7 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+    if (startIso < todayWibStr) {
+      return NextResponse.json(
+        { error: "Tanggal mulai sewa tidak boleh lebih awal dari hari ini" },
+        { status: 400 }
+      );
+    }
+
+    const startDate = new Date(`${startIso}T00:00:00.000Z`);
+    const endDate = new Date(`${endIso}T00:00:00.000Z`);
 
     if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
       return NextResponse.json(
