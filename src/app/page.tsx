@@ -66,7 +66,7 @@ export default async function HomePage() {
         <section className="relative overflow-hidden border-b border-[#d4af37]/20">
           <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[760px] rounded-full bg-[#d4af37]/15 dark:bg-amber-500/10 blur-[130px]" />
 
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-22 lg:px-8 relative">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8 relative">
             <div className="grid gap-12 lg:grid-cols-12 items-center">
               <ScrollReveal className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/15 px-4 py-1.5 text-xs font-bold text-[#8a6a10] dark:text-amber-300">
@@ -164,24 +164,24 @@ export default async function HomePage() {
 
                   {/* Unified Bottom Info Strip (merges smoothly with card, no separate inner boxes) */}
                   <div className="grid grid-cols-2 divide-x divide-[#d4af37]/20 dark:divide-zinc-800/80 border-t border-[#d4af37]/20 dark:border-zinc-800/80 text-xs">
-                    <div className="px-5 py-4 flex items-center gap-3">
+                    <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 flex items-center gap-2 sm:gap-3">
                       <IdCard className="h-5 w-5 text-[#b88e19] dark:text-amber-400 shrink-0" />
-                      <div>
-                        <p className="font-bold text-zinc-900 dark:text-zinc-100">
+                      <div className="min-w-0">
+                        <p className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           Syarat KTP
                         </p>
-                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                           KTP Asli Aktif
                         </p>
                       </div>
                     </div>
-                    <div className="px-5 py-4 flex items-center gap-3">
+                    <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 flex items-center gap-2 sm:gap-3">
                       <Bike className="h-5 w-5 text-[#b88e19] dark:text-amber-400 shrink-0" />
-                      <div>
-                        <p className="font-bold text-zinc-900 dark:text-zinc-100">
+                      <div className="min-w-0">
+                        <p className="font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           Motor Jaminan
                         </p>
-                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                           Tahun 2019 ke Atas
                         </p>
                       </div>

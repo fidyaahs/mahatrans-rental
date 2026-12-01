@@ -326,9 +326,7 @@ export default function BookingFormPage({
 
       // Automatically open WhatsApp confirmation chat to Admin
       const waUrl = buildWhatsAppUrl(data.booking);
-      setTimeout(() => {
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-      }, 350);
+      window.open(waUrl, "_blank", "noopener,noreferrer");
     } catch {
       setServerError("Koneksi gagal. Pastikan jaringan aktif dan coba lagi.");
     } finally {
@@ -408,53 +406,53 @@ export default function BookingFormPage({
               </button>
             </div>
 
-            <div className="rounded-2xl soft-subcard p-5 space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Unit Mobil</span>
-                <span className="font-bold text-zinc-900 dark:text-white">
+            <div className="rounded-2xl soft-subcard p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-zinc-500 dark:text-zinc-400 shrink-0">Unit Mobil</span>
+                <span className="font-bold text-zinc-900 dark:text-white text-right">
                   {createdBooking.car.name}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Jadwal Sewa</span>
-                <span className="font-medium text-zinc-800 dark:text-zinc-200">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-zinc-500 dark:text-zinc-400 shrink-0">Jadwal Sewa</span>
+                <span className="font-medium text-zinc-800 dark:text-zinc-200 text-right">
                   {formatDateId(createdBooking.startDate)} –{" "}
                   {formatDateId(createdBooking.endDate)} ({createdBooking.totalDays}{" "}
                   hari)
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-zinc-500 dark:text-zinc-400 shrink-0">
                   Jam Ambil &amp; Kembali
                 </span>
-                <span className="font-semibold text-[#9e7812] dark:text-amber-300">
+                <span className="font-semibold text-[#9e7812] dark:text-amber-300 text-right">
                   {createdBooking.pickupTime || pickupTime} WIB –{" "}
                   {createdBooking.returnTime || returnTime} WIB
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-zinc-500 dark:text-zinc-400 shrink-0">
                   Verifikasi Wajah KTP
                 </span>
-                <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="font-bold text-emerald-700 dark:text-emerald-400 text-right">
                   ✓ Terverifikasi ({createdBooking.faceMatchScore || ktpVerification.faceMatchScore}% Cocok)
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-zinc-500 dark:text-zinc-400 shrink-0">
                   Jaminan Motor
                 </span>
-                <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                <span className="font-medium text-zinc-800 dark:text-zinc-200 text-right">
                   {createdBooking.guaranteeMotorBrand} (
                   {createdBooking.guaranteeMotorYear}) •{" "}
                   {createdBooking.guaranteeMotorPlate}
                 </span>
               </div>
-              <div className="border-t border-[#d4af37]/20 dark:border-zinc-800 pt-3 flex justify-between items-center">
+              <div className="border-t border-[#d4af37]/20 dark:border-zinc-800 pt-3 flex justify-between items-center gap-3">
                 <span className="font-bold text-zinc-800 dark:text-zinc-200">
                   Total
                 </span>
-                <span className="text-xl font-extrabold gold-gradient-text">
+                <span className="text-lg sm:text-xl font-extrabold gold-gradient-text">
                   {formatRupiah(createdBooking.totalPrice)}
                 </span>
               </div>
@@ -504,14 +502,49 @@ export default function BookingFormPage({
           </div>
         ) : (
           /* 2-COLUMN FULL PAGE BOOKING FORM */
-          <div className="grid gap-8 lg:grid-cols-12 items-start">
+          <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 items-start">
+            {/* MOBILE SELECTED CAR SUMMARY BANNER */}
+            <div className="lg:hidden luxury-card rounded-2xl overflow-hidden">
+              <div className="flex items-center gap-3.5 p-3.5">
+                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-zinc-900">
+                  <Image
+                    src={car.imageUrl}
+                    alt={car.name}
+                    fill
+                    sizes="112px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-300">
+                    {car.category} • {car.year}
+                  </span>
+                  <h2 className="text-base font-extrabold text-zinc-900 dark:text-white truncate">
+                    {car.name}
+                  </h2>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {car.seats} Kursi • {car.transmission} • {car.fuelType}
+                  </p>
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    <span className="text-sm font-extrabold gold-gradient-text">
+                      {formatRupiah(totalPrice)}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      ({totalDays} hr{withDriver ? " + Sopir" : ""})
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* LEFT / MAIN FORM COLUMN */}
             <form
               onSubmit={handleSubmit}
               noValidate
               className="lg:col-span-8 space-y-6"
             >
-              <div className="luxury-card rounded-3xl p-6 sm:p-8 space-y-6">
+              <div className="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#9e7812] dark:text-amber-400">
                     Formulir Pemesanan Unit
@@ -963,8 +996,8 @@ export default function BookingFormPage({
               </div>
             </form>
 
-            {/* RIGHT / STICKY SUMMARY SIDEBAR */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+            {/* RIGHT / STICKY SUMMARY SIDEBAR (DESKTOP) */}
+            <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-5">
               <div className="luxury-card rounded-3xl overflow-hidden">
                 <div className="relative aspect-[16/10] w-full bg-zinc-900">
                   <Image

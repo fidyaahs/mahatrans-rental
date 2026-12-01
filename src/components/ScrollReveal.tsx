@@ -30,8 +30,8 @@ export default function ScrollReveal({
         });
       },
       {
-        threshold: 0.1,
-        rootMargin: "0px 0px -36px 0px",
+        threshold: 0.02,
+        rootMargin: "0px 0px -12px 0px",
       }
     );
 

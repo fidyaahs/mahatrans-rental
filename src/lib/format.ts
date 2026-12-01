@@ -8,7 +8,22 @@ export function formatRupiah(amount: number): string {
 }
 
 export function formatDateId(dateInput: Date | string): string {
-  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  let date: Date;
+  if (typeof dateInput === "string") {
+    const isoOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateInput.trim());
+    if (isoOnly) {
+      date = new Date(
+        Number(isoOnly[1]),
+        Number(isoOnly[2]) - 1,
+        Number(isoOnly[3])
+      );
+    } else {
+      date = new Date(dateInput);
+    }
+  } else {
+    date = dateInput;
+  }
+  if (isNaN(date.getTime())) return String(dateInput);
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "long",
