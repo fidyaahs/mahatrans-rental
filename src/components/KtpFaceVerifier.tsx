@@ -845,10 +845,10 @@ export default function KtpFaceVerifier({
       {cameraOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="animate-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 sm:bg-black/80 sm:backdrop-blur-md sm:p-4">
-            <div className="animate-modal-in relative flex h-[100dvh] w-full flex-col bg-black sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:overflow-hidden sm:rounded-3xl sm:border sm:border-[#d4af37]/45 sm:shadow-2xl">
+          <div className="animate-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-black sm:bg-black/80 sm:backdrop-blur-md sm:p-4">
+            <div className="animate-modal-in relative flex h-full w-full flex-col bg-black sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:overflow-hidden sm:rounded-3xl sm:border sm:border-[#d4af37]/45 sm:shadow-2xl">
               {/* Top Bar */}
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-zinc-950/90 px-4 py-3 text-white shrink-0">
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-zinc-950/90 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white shrink-0">
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-[#f3d37a]">
                     Kamera Selfie + KTP
@@ -880,8 +880,8 @@ export default function KtpFaceVerifier({
                 </div>
               </div>
 
-              {/* Portrait Camera Feed Area (Mobile Portrait 100dvh / Desktop 4:3) */}
-              <div className="relative flex-1 w-full overflow-hidden bg-black sm:flex-none sm:aspect-[4/3]">
+              {/* Portrait Camera Feed Area (Mobile Full Height / Desktop 4:3) */}
+              <div className="relative min-h-0 flex-1 w-full overflow-hidden bg-black sm:flex-none sm:aspect-[4/3]">
                 <video
                   ref={videoRef}
                   playsInline
@@ -893,10 +893,10 @@ export default function KtpFaceVerifier({
                 />
 
                 {/* Subtle Face + KTP Alignment Guide Overlay */}
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3.5 sm:gap-3 px-6">
-                  <div className="h-44 w-32 sm:h-40 sm:w-32 rounded-full border-2 border-dashed border-[#f3d37a]/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]" />
-                  <div className="h-20 w-40 sm:h-20 sm:w-44 rounded-xl border-2 border-dashed border-white/75 flex items-center justify-center bg-black/15">
-                    <span className="rounded-md bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white/95">
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 sm:gap-3 px-6">
+                  <div className="h-64 w-48 sm:h-48 sm:w-36 rounded-full border-2 border-dashed border-[#f3d37a]/85 shadow-[0_0_0_9999px_rgba(0,0,0,0.3)]" />
+                  <div className="h-32 w-56 sm:h-24 sm:w-44 rounded-xl border-2 border-dashed border-white/80 flex items-center justify-center bg-black/15">
+                    <span className="rounded-md bg-black/60 px-2.5 py-1 text-[11px] sm:text-[10px] font-bold tracking-wide text-white/95">
                       Pegang KTP di sini
                     </span>
                   </div>
@@ -904,7 +904,7 @@ export default function KtpFaceVerifier({
               </div>
 
               {/* Bottom Shutter Bar */}
-              <div className="border-t border-white/10 bg-zinc-950/95 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2.5 shrink-0">
+              <div className="border-t border-white/10 bg-zinc-950/95 px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={captureFromCamera}
