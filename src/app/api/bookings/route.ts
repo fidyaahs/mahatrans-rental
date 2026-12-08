@@ -60,7 +60,34 @@ export async function GET(request: NextRequest) {
                 | "CANCELLED",
             }
           : undefined,
-      include: { car: true },
+      // Explicitly omit heavy Base64 ktpImageUrl & selfieKtpImageUrl from the list endpoint
+      // so the Admin dashboard stays fast and well below Vercel's 4.5 MB payload limit.
+      select: {
+        id: true,
+        bookingCode: true,
+        carId: true,
+        customerName: true,
+        customerPhone: true,
+        customerKtpNumber: true,
+        customerAddress: true,
+        faceMatchScore: true,
+        faceMatchStatus: true,
+        guaranteeMotorBrand: true,
+        guaranteeMotorYear: true,
+        guaranteeMotorPlate: true,
+        startDate: true,
+        endDate: true,
+        pickupTime: true,
+        returnTime: true,
+        totalDays: true,
+        withDriver: true,
+        totalPrice: true,
+        notes: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        car: true,
+      },
       orderBy: { createdAt: "desc" },
     });
 

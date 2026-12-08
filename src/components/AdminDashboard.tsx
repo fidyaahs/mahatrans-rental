@@ -188,11 +188,78 @@ export default function AdminDashboard({
   // Modals
   const [statusPopup, setStatusPopup] = useState<StatusPopupInfo | null>(null);
   const [detailBookingId, setDetailBookingId] = useState<string | null>(null);
+  const [detailPhotosCache, setDetailPhotosCache] = useState<
+    Record<
+      string,
+      { ktpImageUrl: string | null; selfieKtpImageUrl: string | null }
+    >
+  >({});
+  const [loadingDetailPhotos, setLoadingDetailPhotos] = useState(false);
+  const [detailPhotosError, setDetailPhotosError] = useState("");
 
   const detailBooking = useMemo(
     () => bookings.find((b) => b.id === detailBookingId) || null,
     [bookings, detailBookingId]
   );
+
+  const detailPhotosCacheRef = useRef(detailPhotosCache);
+  detailPhotosCacheRef.current = detailPhotosCache;
+  const activePhotoFetchIdRef = useRef<string | null>(null);
+
+  const loadDetailPhotos = useCallback(
+    async (bookingId: string, force = false) => {
+      if (!force && detailPhotosCacheRef.current[bookingId]) {
+        setDetailPhotosError("");
+        setLoadingDetailPhotos(false);
+        return;
+      }
+      activePhotoFetchIdRef.current = bookingId;
+      setLoadingDetailPhotos(true);
+      setDetailPhotosError("");
+      try {
+        const res = await fetch(`/api/bookings/${bookingId}`);
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "Gagal memuat foto KTP & Selfie");
+        }
+        const data = await res.json();
+        setDetailPhotosCache((prev) => ({
+          ...prev,
+          [bookingId]: {
+            ktpImageUrl: data.ktpImageUrl || null,
+            selfieKtpImageUrl: data.selfieKtpImageUrl || null,
+          },
+        }));
+      } catch (err) {
+        if (activePhotoFetchIdRef.current === bookingId) {
+          setDetailPhotosError(
+            err instanceof Error
+              ? err.message
+              : "Gagal memuat foto KTP & Selfie"
+          );
+        }
+      } finally {
+        if (activePhotoFetchIdRef.current === bookingId) {
+          setLoadingDetailPhotos(false);
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (detailBookingId) {
+      loadDetailPhotos(detailBookingId);
+    } else {
+      activePhotoFetchIdRef.current = null;
+      setDetailPhotosError("");
+      setLoadingDetailPhotos(false);
+    }
+  }, [detailBookingId, loadDetailPhotos]);
+
+  const activeDetailPhotos = detailBookingId
+    ? detailPhotosCache[detailBookingId]
+    : undefined;
 
   // Calendar view state
   const [calYear, setCalYear] = useState(today.getFullYear());
@@ -313,6 +380,8 @@ export default function AdminDashboard({
 
   async function handleLogout() {
     await fetch("/api/admin/logout", { method: "POST" });
+    setDetailPhotosCache({});
+    setDetailBookingId(null);
     setAdmin(null);
   }
 
@@ -2375,16 +2444,43 @@ export default function AdminDashboard({
                 )}
               </div>
 
+              {detailPhotosError && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/50 bg-rose-50 dark:bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    {detailPhotosError}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => loadDetailPhotos(detailBooking.id, true)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-400/50 bg-white dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Coba Lagi
+                  </button>
+                </div>
+              )}
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                     1. Foto / Dokumen KTP
                   </p>
                   <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-50 dark:bg-zinc-950">
-                    {detailBooking.ktpImageUrl ? (
+                    {loadingDetailPhotos && !activeDetailPhotos ? (
+                      <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
+                        <span>Memuat foto KTP...</span>
+                      </div>
+                    ) : activeDetailPhotos?.ktpImageUrl ||
+                      detailBooking.ktpImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={detailBooking.ktpImageUrl}
+                        src={
+                          activeDetailPhotos?.ktpImageUrl ||
+                          detailBooking.ktpImageUrl ||
+                          ""
+                        }
                         alt="Foto KTP Penyewa"
                         className="h-full w-full object-contain"
                       />
@@ -2401,10 +2497,20 @@ export default function AdminDashboard({
                     2. Foto Selfie Memegang KTP
                   </p>
                   <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[#d4af37]/35 bg-zinc-50 dark:bg-zinc-950">
-                    {detailBooking.selfieKtpImageUrl ? (
+                    {loadingDetailPhotos && !activeDetailPhotos ? (
+                      <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        <Loader2 className="h-5 w-5 animate-spin text-[#d4af37]" />
+                        <span>Memuat foto selfie...</span>
+                      </div>
+                    ) : activeDetailPhotos?.selfieKtpImageUrl ||
+                      detailBooking.selfieKtpImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={detailBooking.selfieKtpImageUrl}
+                        src={
+                          activeDetailPhotos?.selfieKtpImageUrl ||
+                          detailBooking.selfieKtpImageUrl ||
+                          ""
+                        }
                         alt="Foto Selfie Penyewa"
                         className="h-full w-full object-contain"
                       />

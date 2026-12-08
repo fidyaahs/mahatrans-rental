@@ -17,6 +17,50 @@ const updateBookingSchema = z.object({
     .optional(),
 });
 
+export async function GET(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const admin = await getAdminSession();
+    if (!admin) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await context.params;
+    const booking = await prisma.booking.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        ktpImageUrl: true,
+        selfieKtpImageUrl: true,
+        faceMatchScore: true,
+        faceMatchStatus: true,
+      },
+    });
+
+    if (!booking) {
+      return NextResponse.json(
+        { error: "Pesanan tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      ktpImageUrl: booking.ktpImageUrl,
+      selfieKtpImageUrl: booking.selfieKtpImageUrl,
+      faceMatchScore: booking.faceMatchScore,
+      faceMatchStatus: booking.faceMatchStatus,
+    });
+  } catch (error) {
+    console.error("GET /api/bookings/[id] error:", error);
+    return NextResponse.json(
+      { error: "Gagal memuat dokumen verifikasi pesanan" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
